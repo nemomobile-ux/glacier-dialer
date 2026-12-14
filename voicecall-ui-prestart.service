@@ -2,6 +2,7 @@
 Description=Voicecall ui prestart
 After=lipstick.service
 Requires=dbus.socket voicecall-manager.service lipstick.service
+ConditionUser=!@system
 
 [Service]
 ExecStart=/usr/bin/glacier-dialer --prestart
