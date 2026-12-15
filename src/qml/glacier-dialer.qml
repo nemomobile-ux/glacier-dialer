@@ -39,7 +39,6 @@ ApplicationWindow
         id: pageItem
     }
 
-    contentOrientation: Screen.orientation
     property Person activeVoiceCallPerson
     property string activationReason: 'invoked'
     property bool speedDialEditor: false
