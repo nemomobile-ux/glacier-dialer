@@ -62,6 +62,7 @@ Q_DECL_EXPORT int main(int argc, char* argv[])
     }
 
     if (app->arguments().contains("--prestart")) {
+        app->setQuitOnLastWindowClosed(false);
         new DBusAdaptor(window);
     }
 

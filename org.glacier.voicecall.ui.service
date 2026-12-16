@@ -1,4 +1,4 @@
 [D-BUS Service]
 Name=org.glacier.voicecall.ui
 Exec=/usr/bin/false
-SystemdService=glacier-dialer.service
+SystemdService=voicecall-ui-prestart.service
