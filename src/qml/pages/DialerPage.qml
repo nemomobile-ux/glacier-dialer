@@ -38,12 +38,14 @@ Page {
         title: qsTr("Dialer")
         tools: [
             ToolButton {
+                id: callLogButton
                 iconSource: "image://theme/history"
                 onClicked: {
                     main.push(Qt.resolvedUrl("CallLogPage.qml"));
                 }
             },
             ToolButton {
+                id: contactsButton
                 iconSource: "image://theme/search"
                 onClicked: {
                     main.push(Qt.resolvedUrl("ContactsPage.qml"));

@@ -1,0 +1,28 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+jobs:
+  tests:
+    uses: nemomobile-ux/.github/.github/workflows/build-test.yml@v2
+    with:
+      package: glacier-dialer
+      # Only the UI steps need these: the QML modules the app imports, the font, the icons of the theme, and the tools
+      # that fill the address book and the call history
+      extra-packages: >-
+        qt6-declarative-imports qtquickcontrols-nemo google-opensans-fonts nemo-theme-glacier
+        qt6qmlimport(QOfono) qt6qmlimport(org.nemomobile.voicecall) qt6qmlimport(org.nemomobile.contacts)
+        qt6qmlimport(org.nemomobile.commhistory) qt6qmlimport(org.nemomobile.qmlcontacts)
+        nemo-qml-plugin-contacts-qt6-tools libcommhistory-qt6-tools
+      plain: |
+        cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTS=ON
+        cmake --build build
+        ctest --test-dir build --output-on-failure
+      asan: |
+        cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTS=ON \
+            -DCMAKE_CXX_FLAGS="-fsanitize=address -fno-omit-frame-pointer"
+        cmake --build build
+        ASAN_OPTIONS=detect_leaks=0 ctest --test-dir build --output-on-failure

@@ -65,6 +65,7 @@ Page {
 
         model: contactsModel
         delegate: ContactListDelegate {
+             id: contactItem
              showNext: false
              onClicked: {
                  selectContact(model.person.phoneDetails[0].number)

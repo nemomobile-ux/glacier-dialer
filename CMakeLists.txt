@@ -21,6 +21,12 @@ find_package(Glacier 1.0 COMPONENTS App REQUIRED)
 
 add_subdirectory(src)
 
+option(BUILD_TESTS "Build the tests" OFF)
+if(BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
+endif()
+
 # Translations
 qt6_create_translation(QM_FILES ${CMAKE_SOURCE_DIR}
     translations/glacier-dialer_en.ts

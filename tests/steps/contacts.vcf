@@ -1,0 +1,92 @@
+BEGIN:VCARD
+VERSION:3.0
+UID:befc4aac-6a74-4c0b-9a14-c640263d6087
+X-EVOLUTION-FILE-AS:Rahman\, Aisha
+N:Rahman;Aisha;;;
+FN:Aisha Rahman
+NICKNAME:Ash
+BDAY:1990-12-31
+ORG:BlueCore;;
+TITLE:Product Manager
+ADR;TYPE=WORK:;;56 Victoria St;Nairobi;;97091;Kenya
+URL:https://www.kiseba.co
+NOTE:Fictional contact for demo/testing purposes.
+REV:2025-10-12T06:14:37Z
+X-MOZILLA-HTML:FALSE
+EMAIL;TYPE=WORK:aisha.rahman@kiseba.co
+TEL;TYPE=WORK,VOICE;X-EVOLUTION-E164=7129913596,"+254":+2547129913596
+LABEL;TYPE=WORK:56 Victoria St\nNairobi\n97091\nKenya
+END:VCARD
+
+BEGIN:VCARD
+VERSION:3.0
+UID:e8da8683-cdd0-48fb-8c0d-cf9225d7427e
+X-EVOLUTION-FILE-AS:Smith\, Oliver
+N:Smith;Oliver;;;
+FN:Oliver Smith
+ORG:BlueCore;;
+TITLE:DevOps Engineer
+ADR;TYPE=WORK:;;174 Queen St;London;;83608;UK
+URL:https://www.northbridge.uk
+NOTE:Fictional contact for demo/testing purposes.
+REV:2025-10-12T06:16:16Z
+X-MOZILLA-HTML:FALSE
+EMAIL;TYPE=WORK:oliver.smith@northbridge.uk
+TEL;TYPE=WORK,VOICE;X-EVOLUTION-E164=77009304498,"+44":+44 77009304498
+LABEL;TYPE=WORK:174 Queen St\nLondon\n83608\nUK
+END:VCARD
+
+BEGIN:VCARD
+VERSION:3.0
+UID:30377686-f019-4430-b37f-bf522d8b75bb
+X-EVOLUTION-FILE-AS:Murphy\, Liam
+N:Murphy;Liam;;;
+FN:Liam Murphy
+ORG:Cobalt Systems;;
+TITLE:Kernel Developer
+ADR;TYPE=WORK:;;62 Queen St;Dublin;;32654;Ireland
+URL:https://www.coreos.ie
+NOTE:Fictional contact for demo/testing purposes.
+REV:2025-10-12T06:13:09Z
+X-MOZILLA-HTML:FALSE
+EMAIL;TYPE=WORK:liam.murphy@coreos.ie
+TEL;TYPE=WORK,VOICE;X-EVOLUTION-E164=877179542,"+353":+353 877179542
+LABEL;TYPE=WORK:62 Queen St\nDublin\n32654\nIreland
+END:VCARD
+
+BEGIN:VCARD
+VERSION:3.0
+UID:911d9900-446d-4d41-b1dd-0f28bb9ccd5f
+X-EVOLUTION-FILE-AS:Dubois\, Zoë
+N:Dubois;Zoë;;;
+FN:Zoë Dubois
+ORG:Vertex Solutions;;
+TITLE:UX Researcher
+ADR;TYPE=WORK:;;44 King St;Paris;;76214;France
+URL:https://www.atelier.fr
+NOTE:Fictional contact for demo/testing purposes.
+REV:2025-10-12T06:09:08Z
+X-MOZILLA-HTML:FALSE
+LABEL;TYPE=WORK:44 King St\nParis\n76214\nFrance
+EMAIL;TYPE=WORK:zoe.dubois@atelier.fr
+TEL;TYPE=WORK,VOICE;X-EVOLUTION-E164=65463751,"+33":+33 65463751
+END:VCARD
+
+BEGIN:VCARD
+VERSION:3.0
+UID:b3642502-dac5-41c8-b26a-efe3fe42c98a
+X-EVOLUTION-FILE-AS:Kovač\, Nora
+N:Kovač;Nora;;;
+FN:Nora Kovač
+ORG:Vertex Solutions;;
+TITLE:Software Architect
+ADR;TYPE=WORK:;;145 Queen St;Zagreb;;59268;Croatia
+URL:https://www.varna.hr
+NOTE:Fictional contact for demo/testing purposes.
+REV:2025-10-12T06:10:31Z
+X-MOZILLA-HTML:FALSE
+EMAIL;TYPE=WORK:nora.kovac@varna.hr
+TEL;TYPE=WORK,VOICE;X-EVOLUTION-E164=91203849,"+385":+385 91203849
+LABEL;TYPE=WORK:145 Queen St\nZagreb\n59268\nCroatia
+END:VCARD
+
