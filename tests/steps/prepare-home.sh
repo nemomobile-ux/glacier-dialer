@@ -1,0 +1,13 @@
+#!/bin/bash
+# Makes a new home folder for the UI test: five contacts of contacts.vcf and four calls, one of them from a number that
+# is not in the address book. The ctest environment points HOME and the XDG folders into the new folder.
+# Usage: prepare-home.sh HOME
+set -e
+ring=/org/freedesktop/Telepathy/Account/ring/tel/account0
+rm -rf "$1"
+mkdir -p "$1"
+vcardconverter "$(dirname "$0")/contacts.vcf"
+commhistory-tool addcall $ring +353877179542 missed
+commhistory-tool addcall $ring +2547129913596 dialed
+commhistory-tool addcall $ring +4477009304498 received
+commhistory-tool addcall $ring +420987654321 received

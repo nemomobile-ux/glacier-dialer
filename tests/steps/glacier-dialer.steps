@@ -1,0 +1,93 @@
+# glacier-dialer: the dial pad, the call log, the contacts and the call screen, portrait and landscape.
+# The app starts in a new home folder (prepare-home.sh) with five contacts and four calls. Nothing is called: the call
+# button is never tapped, and the call screen gets a stand-in call object instead of a real call.
+js __window.width = 720
+js __window.height = 1440
+waitfor pageStack.depth === 1 && !pageStack.busy 20000
+wait 1000
+shot 01-dial-pad
+
+# Dial pad: every key, backspace. The keys come from a Repeater: click finds only the first one, so the steps
+# press each key of the grid as its MouseArea does.
+js (key => (key.pressed(), key.released()))(__steps.item("dialerButtons").children[0])
+js (key => (key.pressed(), key.released()))(__steps.item("dialerButtons").children[1])
+js (key => (key.pressed(), key.released()))(__steps.item("dialerButtons").children[2])
+js (key => (key.pressed(), key.released()))(__steps.item("dialerButtons").children[3])
+js (key => (key.pressed(), key.released()))(__steps.item("dialerButtons").children[4])
+js (key => (key.pressed(), key.released()))(__steps.item("dialerButtons").children[5])
+js (key => (key.pressed(), key.released()))(__steps.item("dialerButtons").children[6])
+js (key => (key.pressed(), key.released()))(__steps.item("dialerButtons").children[7])
+js (key => (key.pressed(), key.released()))(__steps.item("dialerButtons").children[8])
+js (key => (key.pressed(), key.released()))(__steps.item("dialerButtons").children[9])
+js (key => (key.pressed(), key.released()))(__steps.item("dialerButtons").children[10])
+expect __steps.item("dialedNumber").text === "123456789*0"
+wait 300
+shot 02-number-typed
+click dialedNumberBackspaceMouse
+click dialedNumberBackspaceMouse
+click dialedNumberBackspaceMouse
+click dialedNumberBackspaceMouse
+click dialedNumberBackspaceMouse
+click dialedNumberBackspaceMouse
+click dialedNumberBackspaceMouse
+click dialedNumberBackspaceMouse
+click dialedNumberBackspaceMouse
+click dialedNumberBackspaceMouse
+click dialedNumberBackspaceMouse
+wait 300
+shot 03-number-cleared
+
+# Call log: four calls, three of them with a contact
+click callLogButton
+waitfor pageStack.depth === 2 && !pageStack.busy
+wait 1500
+shot 04-call-log
+js pageStack.pop()
+waitfor pageStack.depth === 1 && !pageStack.busy
+
+# Contacts and search
+click contactsButton
+waitfor pageStack.depth === 2 && !pageStack.busy
+wait 1500
+shot 05-contacts
+click searchTextInput
+type nora
+wait 1000
+shot 06-contacts-search
+type xyz
+wait 1000
+shot 07-contacts-search-no-match
+js pageStack.pop()
+waitfor pageStack.depth === 1 && !pageStack.busy
+
+# The call screen with a stand-in call: incoming, then active
+js pageStack.push(Qt.resolvedUrl("pages/CallView.qml"), { telephone: { activeVoiceCall: { statusText: "incoming", lineId: "+353877179542", duration: 0 }, isSpeakerMuted: false, isMicrophoneMuted: false } })
+waitfor pageStack.depth === 2 && !pageStack.busy
+wait 1500
+shot 08-call-incoming
+js pageStack.pop()
+waitfor pageStack.depth === 1 && !pageStack.busy
+js pageStack.push(Qt.resolvedUrl("pages/CallView.qml"), { telephone: { activeVoiceCall: { statusText: "active", lineId: "+420987654321", duration: 75000 }, isSpeakerMuted: true, isMicrophoneMuted: true } })
+waitfor pageStack.depth === 2 && !pageStack.busy
+wait 1500
+shot 09-call-active
+js pageStack.pop()
+waitfor pageStack.depth === 1 && !pageStack.busy
+
+# Landscape: the dial pad, the call log and the contacts
+js __window.width = 1440
+js __window.height = 720
+wait 1500
+shot 10-landscape-dial-pad
+click callLogButton
+waitfor pageStack.depth === 2 && !pageStack.busy
+wait 1500
+shot 11-landscape-call-log
+js pageStack.pop()
+waitfor pageStack.depth === 1 && !pageStack.busy
+click contactsButton
+waitfor pageStack.depth === 2 && !pageStack.busy
+wait 1500
+shot 12-landscape-contacts
+js pageStack.pop()
+waitfor pageStack.depth === 1 && !pageStack.busy
