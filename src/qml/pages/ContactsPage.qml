@@ -62,7 +62,7 @@ Page {
         onSearchTextChanged: {
             contactsModel.search(searchbox.searchText);
         }
-        visible: contactsModel.count != 0
+        visible: contactsModel.count != 0 || searchbox.searchText.length > 0
     }
 
     ContactListWidget {
@@ -74,6 +74,7 @@ Page {
         clip: true
 
         model: contactsModel
+        searching: searchbox.searchText.length > 0
         delegate: ContactListDelegate {
              id: contactItem
              showNext: false
