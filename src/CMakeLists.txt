@@ -2,7 +2,7 @@ set(SRC glacier-dialer.cpp
     dbusadaptor.cpp
 )
 
-if(!QML_DEBUG)
+if(NOT QML_DEBUG)
     qt_add_resources(RESOURCES qml/glacier-dialer.qrc)
 endif()
 
