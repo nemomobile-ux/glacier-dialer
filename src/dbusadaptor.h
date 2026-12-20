@@ -44,6 +44,7 @@ public:
 
 public slots:
     void show(QStringList args = QStringList());
+    void showDialPad(const QString& number);
 
 private:
     QQuickWindow* wm;
