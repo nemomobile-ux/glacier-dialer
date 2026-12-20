@@ -57,6 +57,17 @@ shot 06-contacts-search
 type xyz
 wait 1000
 shot 07-contacts-search-no-match
+# The search field stays, so the search can be changed
+click searchTextInput
+key Backspace
+key Backspace
+key Backspace
+key Backspace
+key Backspace
+key Backspace
+key Backspace
+wait 1000
+shot 07-contacts-search-cleared
 js pageStack.pop()
 waitfor pageStack.depth === 1 && !pageStack.busy
 
