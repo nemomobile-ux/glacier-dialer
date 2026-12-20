@@ -32,7 +32,17 @@ import "../components"
 Page {
     id: contactsPage
 
+    // The dial pad that gets the number of a selected contact
+    property Dialer dialer
+
     signal selectContact(string number)
+
+    onSelectContact: function(number) {
+        if (dialer) {
+            dialer.dialerNumber = number
+            main.pop()
+        }
+    }
 
     headerTools: HeaderToolsLayout {
         id: tools

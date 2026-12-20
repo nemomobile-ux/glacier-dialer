@@ -48,7 +48,7 @@ Page {
                 id: contactsButton
                 iconSource: "image://theme/search"
                 onClicked: {
-                    main.push(Qt.resolvedUrl("ContactsPage.qml"));
+                    main.push(Qt.resolvedUrl("ContactsPage.qml"), { dialer: dialer });
                 }
             }
         ]

@@ -60,6 +60,16 @@ shot 07-contacts-search-no-match
 js pageStack.pop()
 waitfor pageStack.depth === 1 && !pageStack.busy
 
+# A tap on a contact puts the number on the dial pad: the first row, Aisha Rahman
+click contactsButton
+waitfor pageStack.depth === 2 && !pageStack.busy
+wait 1500
+click contactItem
+waitfor pageStack.depth === 1 && !pageStack.busy
+expect __steps.item("dialedNumber").text === "+2547129913596"
+wait 500
+shot 07-contact-selected
+
 # The call screen with a stand-in call: incoming, then active
 js pageStack.push(Qt.resolvedUrl("pages/CallView.qml"), { telephone: { activeVoiceCall: { statusText: "incoming", lineId: "+353877179542", duration: 0 }, isSpeakerMuted: false, isMicrophoneMuted: false } })
 waitfor pageStack.depth === 2 && !pageStack.busy
