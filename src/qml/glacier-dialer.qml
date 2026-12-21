@@ -64,6 +64,15 @@ ApplicationWindow
         }
     }
 
+    // DBusAdaptor::showDialPad calls it, for example for the call button of glacier-contacts when no modem can call
+    function showDialPad(number) {
+        if (telephone.activeVoiceCall) {
+            return
+        }
+        main.pageStack.pop(null)
+        main.page.dialerNumber = number
+    }
+
     function secondsToTimeString(seconds) {
         var h = Math.floor(seconds / 3600);
         var m = Math.floor((seconds - (h * 3600)) / 60);

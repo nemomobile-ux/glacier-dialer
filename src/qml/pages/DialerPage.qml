@@ -33,6 +33,9 @@ import "../components"
 
 Page {
     id: dialerPage
+
+    property alias dialerNumber: dialer.dialerNumber
+
     headerTools: HeaderToolsLayout {
         id: tools
         title: qsTr("Dialer")

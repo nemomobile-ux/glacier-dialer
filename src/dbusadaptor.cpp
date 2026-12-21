@@ -61,3 +61,11 @@ void DBusAdaptor::show(QStringList args)
     Q_UNUSED(args);
     wm->showFullScreen();
 }
+
+// The dial pad with the number, for the user to check it and call
+void DBusAdaptor::showDialPad(const QString& number)
+{
+    QMetaObject::invokeMethod(wm, "showDialPad", Q_ARG(QVariant, number));
+    wm->showFullScreen();
+    wm->raise();
+}

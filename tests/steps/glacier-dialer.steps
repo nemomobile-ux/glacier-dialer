@@ -81,6 +81,16 @@ expect __steps.item("dialedNumber").text === "+2547129913596"
 wait 500
 shot 07-contact-selected
 
+# The call button of glacier-contacts without a modem: showDialPad over D-Bus goes back to the dial pad and puts the
+# number on it
+click callLogButton
+waitfor pageStack.depth === 2 && !pageStack.busy
+js main.showDialPad("+420777123456")
+waitfor pageStack.depth === 1 && !pageStack.busy
+expect __steps.item("dialedNumber").text === "+420777123456"
+wait 500
+shot 07-dial-pad-for-number
+
 # The call screen with a stand-in call: incoming, then active
 js pageStack.push(Qt.resolvedUrl("pages/CallView.qml"), { telephone: { activeVoiceCall: { statusText: "incoming", lineId: "+353877179542", duration: 0 }, isSpeakerMuted: false, isMicrophoneMuted: false } })
 waitfor pageStack.depth === 2 && !pageStack.busy
