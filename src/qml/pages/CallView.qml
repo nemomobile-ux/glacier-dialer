@@ -52,8 +52,9 @@ Page {
     }
 
     Column {
+        objectName: "callInfo"
         width: parent.width
-        height: parent.heigh - buttonRow.height
+        height: parent.height - buttonRow.height
 
         spacing: 30
 

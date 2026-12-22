@@ -95,6 +95,8 @@ shot 07-dial-pad-for-number
 js pageStack.push(Qt.resolvedUrl("pages/CallView.qml"), { telephone: { activeVoiceCall: { statusText: "incoming", lineId: "+353877179542", duration: 0 }, isSpeakerMuted: false, isMicrophoneMuted: false } })
 waitfor pageStack.depth === 2 && !pageStack.busy
 wait 1500
+# The caller and the call state fill the page above the buttons
+expect __steps.item("callInfo").height > 0
 shot 08-call-incoming
 js pageStack.pop()
 waitfor pageStack.depth === 1 && !pageStack.busy
