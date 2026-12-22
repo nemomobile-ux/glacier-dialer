@@ -1,5 +1,6 @@
 set(SRC glacier-dialer.cpp
     dbusadaptor.cpp
+    telurl.cpp
 )
 
 if(NOT QML_DEBUG)
