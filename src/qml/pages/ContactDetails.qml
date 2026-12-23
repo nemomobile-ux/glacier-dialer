@@ -19,6 +19,7 @@
 */
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Layouts
 
 import Nemo
 import Nemo.Controls
@@ -68,7 +69,9 @@ Page {
                 text: qsTr("Phone number")
             }
             TextField {
+                id: phoneNumberField
                 text: person.phoneDetails[0].normalizedNumber
+                inputMethodHints: Qt.ImhDialableCharactersOnly
             }
         }
     }

@@ -107,6 +107,15 @@ shot 09-call-active
 js pageStack.pop()
 waitfor pageStack.depth === 1 && !pageStack.busy
 
+# The details of a contact: the phone number field opens the phone number keyboard
+js pageStack.push(Qt.resolvedUrl("pages/ContactDetails.qml"), { person: Qt.createQmlObject('import org.nemomobile.contacts; Person { firstName: "Aisha"; lastName: "Rahman"; phoneDetails: [{ type: Person.PhoneNumberType, number: "+2547129913596", index: -1 }] }', main) })
+waitfor pageStack.depth === 2 && !pageStack.busy
+wait 1500
+expect __steps.item("phoneNumberField").inputMethodHints === Qt.ImhDialableCharactersOnly
+shot 09-contact-details
+js pageStack.pop()
+waitfor pageStack.depth === 1 && !pageStack.busy
+
 # Landscape: the dial pad, the call log and the contacts
 js __window.width = 1440
 js __window.height = 720
