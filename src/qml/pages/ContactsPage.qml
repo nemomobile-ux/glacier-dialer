@@ -18,6 +18,8 @@
  * Boston, MA 02110-1301, USA.
 */
 
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 
@@ -50,8 +52,10 @@ Page {
         showBackButton: true;
     }
 
+    // Only contacts with a number: each number is a row of the list
     PeopleModel {
         id: contactsModel
+        requiredProperty: PeopleModel.PhoneNumberRequired
     }
 
     SearchBox {
@@ -75,12 +79,53 @@ Page {
 
         model: contactsModel
         searching: searchbox.searchText.length > 0
-        delegate: ContactListDelegate {
-             id: contactItem
-             showNext: false
-             onClicked: {
-                 selectContact(model.person.phoneDetails[0].number)
-             }
+        // One row per number of a contact, with the type of the number
+        delegate: Column {
+            id: contactRows
+            width: contactsList.width
+
+            required property Person person
+            // The rows of the numbers, for the test steps
+            property alias numbers: numberRepeater
+
+            Repeater {
+                id: numberRepeater
+                model: contactRows.person.phoneDetails
+
+                // As ContactListDelegate, which takes the contact from the model of the list
+                ListViewItemWithActions {
+                    id: contactItem
+                    required property var modelData
+                    width: contactRows.width
+                    label: contactRows.person.displayLabel
+                    description: contactsPage.numberType(modelData) === ""
+                                 ? modelData.number
+                                 : contactsPage.numberType(modelData) + ": " + modelData.number
+                    showNext: false
+                    iconDelegate: Component {
+                        ContactAvatarImage {
+                            width: parent.width
+                            height: parent.height
+                            contact: contactRows.person
+                        }
+                    }
+                    onClicked: contactsPage.selectContact(modelData.number)
+                }
+            }
         }
+    }
+
+    // Mobile, Home or Work, as the address book has it; empty for a number without a type
+    function numberType(phoneDetail) {
+        if (phoneDetail.subTypes.indexOf(Person.PhoneSubTypeMobile) >= 0) {
+            return qsTr("Mobile")
+        }
+        if (phoneDetail.label === Person.HomeLabel) {
+            return qsTr("Home")
+        }
+        if (phoneDetail.label === Person.WorkLabel) {
+            return qsTr("Work")
+        }
+        return ""
     }
 }

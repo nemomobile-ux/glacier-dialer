@@ -1,6 +1,7 @@
 #!/bin/bash
-# Makes a new home folder for the UI test: five contacts of contacts.vcf and four calls, one of them from a number that
-# is not in the address book. The ctest environment points HOME and the XDG folders into the new folder.
+# Makes a new home folder for the UI test: seven contacts of contacts.vcf, one with three numbers and one without a
+# number, and four calls, one of them from a number that is not in the address book. The ctest environment points HOME
+# and the XDG folders into the new folder.
 # Usage: prepare-home.sh HOME
 set -e
 ring=/org/freedesktop/Telepathy/Account/ring/tel/account0
