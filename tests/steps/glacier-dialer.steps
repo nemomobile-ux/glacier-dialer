@@ -42,6 +42,10 @@ click callLogButton
 waitfor pageStack.depth === 2 && !pageStack.busy
 wait 1500
 shot 04-call-log
+# The theme paints the call icons in the text color: newest first, received, received, dialed, missed
+expect __steps.item("historyList").itemAtIndex(0).icon === "image://theme/glacier-dialer-phone-in"
+expect __steps.item("historyList").itemAtIndex(2).icon === "image://theme/glacier-dialer-phone-out"
+expect __steps.item("historyList").itemAtIndex(3).icon === "image://theme/glacier-dialer-phone-missed"
 js pageStack.pop()
 waitfor pageStack.depth === 1 && !pageStack.busy
 
