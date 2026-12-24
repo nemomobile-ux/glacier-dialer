@@ -45,6 +45,19 @@
 #include <glacierapp.h>
 
 #include "dbusadaptor.h"
+#include "telurl.h"
+
+// A tel: link puts its number on the dial pad, and the user calls with the call button. Android does the same, and
+// RFC 3966 asks for a confirmation before a link calls.
+static void openArguments(QQuickWindow* window, const QStringList& arguments)
+{
+    for (const QString& argument : arguments) {
+        QString number = telUrlNumber(argument);
+        if (!number.isEmpty()) {
+            QMetaObject::invokeMethod(window, "showDialPad", Q_ARG(QVariant, number));
+        }
+    }
+}
 
 Q_DECL_EXPORT int main(int argc, char* argv[])
 {
@@ -65,6 +78,11 @@ Q_DECL_EXPORT int main(int argc, char* argv[])
         app->setQuitOnLastWindowClosed(false);
         new DBusAdaptor(window);
     }
+
+    // "gio open tel:..." starts the dialer with the link, or gives the link to the running dialer
+    openArguments(window, app->arguments().mid(1));
+    QObject::connect(GlacierApp::instance(), &GlacierApp::argumentsReceived, window,
+        [window](const QStringList& arguments) { openArguments(window, arguments); });
 
     return app->exec();
 }

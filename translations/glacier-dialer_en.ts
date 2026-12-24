@@ -77,12 +77,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/CallView.qml" line="161"/>
+        <location filename="../src/qml/pages/CallView.qml" line="162"/>
         <source>Answer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/CallView.qml" line="174"/>
+        <location filename="../src/qml/pages/CallView.qml" line="175"/>
         <source>Hang up</source>
         <translation type="unfinished"></translation>
     </message>
@@ -108,12 +108,12 @@
 <context>
     <name>ContactsPage</name>
     <message>
-        <location filename="../src/qml/pages/ContactsPage.qml" line="39"/>
+        <location filename="../src/qml/pages/ContactsPage.qml" line="49"/>
         <source>Contacts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/ContactsPage.qml" line="49"/>
+        <location filename="../src/qml/pages/ContactsPage.qml" line="59"/>
         <source>Search</source>
         <translation type="unfinished"></translation>
     </message>
@@ -129,7 +129,7 @@
 <context>
     <name>DialerPage</name>
     <message>
-        <location filename="../src/qml/pages/DialerPage.qml" line="38"/>
+        <location filename="../src/qml/pages/DialerPage.qml" line="41"/>
         <source>Dialer</source>
         <translation type="unfinished"></translation>
     </message>
@@ -137,7 +137,7 @@
 <context>
     <name>QObject</name>
     <message>
-        <location filename="../src/glacier-dialer.cpp" line="56"/>
+        <location filename="../src/glacier-dialer.cpp" line="69"/>
         <source>Dialer</source>
         <translation type="unfinished"></translation>
     </message>

@@ -10,10 +10,10 @@ jobs:
     uses: nemomobile-ux/.github/.github/workflows/build-test.yml@v2
     with:
       package: glacier-dialer
-      # Only the UI steps need these: the QML modules the app imports, the font, the icons of the theme, and the tools
-      # that fill the address book and the call history
+      # Only the tests need these: Qt Test, and for the UI steps the QML modules the app imports, the font, the icons of
+      # the theme, and the tools that fill the address book and the call history
       extra-packages: >-
-        qt6-declarative-imports qtquickcontrols-nemo google-opensans-fonts nemo-theme-glacier
+        cmake(Qt6Test) qt6-declarative-imports qtquickcontrols-nemo google-opensans-fonts nemo-theme-glacier
         qt6qmlimport(QOfono) qt6qmlimport(org.nemomobile.voicecall) qt6qmlimport(org.nemomobile.contacts)
         qt6qmlimport(org.nemomobile.commhistory) qt6qmlimport(org.nemomobile.qmlcontacts)
         nemo-qml-plugin-contacts-qt6-tools libcommhistory-qt6-tools

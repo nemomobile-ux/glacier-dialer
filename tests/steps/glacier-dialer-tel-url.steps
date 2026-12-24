@@ -1,0 +1,8 @@
+# glacier-dialer started with a tel: link, as "gio open" or Qt.openUrlExternally() start it: the dial pad shows the
+# number of the link, and nothing calls.
+js __window.width = 720
+js __window.height = 1440
+waitfor pageStack.depth === 1 && !pageStack.busy 20000
+expect __steps.item("dialedNumber").text === "+420777123456"
+wait 1000
+shot 13-tel-url
