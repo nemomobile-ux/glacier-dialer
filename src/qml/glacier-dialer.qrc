@@ -6,6 +6,7 @@
         <file>components/DialerButton.qml</file>
         <file>components/NemoIconButton.qml</file>
         <file>components/MessagesInterface.qml</file>
+        <file>components/ContactsInterface.qml</file>
         <file>pages/CallView.qml</file>
         <file>pages/ContactsPage.qml</file>
         <file>pages/CallLogPage.qml</file>
