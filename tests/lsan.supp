@@ -1,0 +1,2 @@
+# OpenSSL keeps the configuration it loads once for QCryptographicHash (the path of the QML disk cache) until exit
+leak:libcrypto.so

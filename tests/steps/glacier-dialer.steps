@@ -40,7 +40,8 @@ shot 03-number-cleared
 # Call log: four calls, three of them with a contact
 click callLogButton
 waitfor pageStack.depth === 2 && !pageStack.busy
-wait 1500
+waitfor __steps.item("historyList").count === 4 20000
+wait 500
 shot 04-call-log
 # The theme paints the call icons in the text color: newest first, received, received, dialed, missed
 expect __steps.item("historyList").itemAtIndex(0).icon === "image://theme/glacier-dialer-phone-in"

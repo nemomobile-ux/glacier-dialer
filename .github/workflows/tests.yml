@@ -25,4 +25,19 @@ jobs:
         cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTS=ON \
             -DCMAKE_CXX_FLAGS="-fsanitize=address -fno-omit-frame-pointer"
         cmake --build build
-        ASAN_OPTIONS=detect_leaks=0 ctest --test-dir build --output-on-failure
+        # The QML engine of the app leaves memory at exit: leaks only in the unit tests
+        ASAN_OPTIONS=detect_leaks=0 ctest --test-dir build --output-on-failure -E '^ut_'
+        ASAN_OPTIONS=detect_leaks=1 LSAN_OPTIONS=suppressions=$PWD/tests/lsan.supp \
+            ctest --test-dir build --output-on-failure -R '^ut_'
+      valgrind: |
+        cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTS=ON
+        cmake --build build
+        # valgrind cannot check code generated at run time: use the interpreters of QML and QRegularExpression
+        export QV4_FORCE_INTERPRETER=1 QT_ENABLE_REGEXP_JIT=0
+        # The D-Bus tests start in dbus-run-session: follow it into the test, not into the bus
+        options="--error-exitcode=99 --leak-check=no --trace-children=yes --trace-children-skip=*dbus-daemon*"
+        ctest --test-dir build --output-on-failure -T memcheck \
+            --overwrite MemoryCheckCommand=/usr/bin/valgrind \
+            --overwrite "MemoryCheckCommandOptions=$options" \
+            --overwrite MemoryCheckSuppressionFile="$PWD/tests/valgrind.supp" \
+            || { cat build/Testing/Temporary/MemoryChecker.*.log; exit 1; }
