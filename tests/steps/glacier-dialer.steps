@@ -1,5 +1,5 @@
 # glacier-dialer: the dial pad, the call log, the contacts and the call screen, portrait and landscape.
-# The app starts in a new home folder (prepare-home.sh) with five contacts and four calls. Nothing is called: the call
+# The app starts in a new home folder (prepare-home.sh) with seven contacts and four calls. Nothing is called: the call
 # button is never tapped, and the call screen gets a stand-in call object instead of a real call.
 js __window.width = 720
 js __window.height = 1440
@@ -59,6 +59,7 @@ waitfor pageStack.depth === 1 && !pageStack.busy
 # Contacts and search
 click contactsButton
 waitfor pageStack.depth === 2 && !pageStack.busy
+waitfor __steps.item("contactsList").count > 0 20000
 wait 1500
 shot 05-contacts
 click searchTextInput
@@ -91,6 +92,29 @@ waitfor pageStack.depth === 1 && !pageStack.busy
 expect __steps.item("dialedNumber").text === "+2547129913596"
 wait 500
 shot 07-contact-selected
+
+# A contact with several numbers: one row per number, with its type, and the chosen number goes on the dial pad.
+# Helena Svensson has a mobile, a home and a work number. Marco Rossi has no number and is not in the list.
+click contactsButton
+waitfor pageStack.depth === 2 && !pageStack.busy
+wait 1500
+click searchTextInput
+type Helena
+waitfor __steps.item("contactsList").count === 1 && __steps.item("contactsList").itemAtIndex(0).numbers.count === 3
+expect __steps.item("contactsList").itemAtIndex(0).numbers.itemAt(1).description === "Home: +46 8 555 012 34"
+wait 500
+shot 07-contact-numbers
+js __steps.item("contactsList").itemAtIndex(0).numbers.itemAt(1).clicked()
+waitfor pageStack.depth === 1 && !pageStack.busy
+expect __steps.item("dialedNumber").text === "+46 8 555 012 34"
+click contactsButton
+waitfor pageStack.depth === 2 && !pageStack.busy
+click searchTextInput
+type Rossi
+wait 1000
+expect __steps.item("contactsList").count === 0
+js pageStack.pop()
+waitfor pageStack.depth === 1 && !pageStack.busy
 
 # The call button of glacier-contacts without a modem: showDialPad over D-Bus goes back to the dial pad and puts the
 # number on it

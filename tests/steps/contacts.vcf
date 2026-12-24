@@ -90,3 +90,32 @@ TEL;TYPE=WORK,VOICE;X-EVOLUTION-E164=91203849,"+385":+385 91203849
 LABEL;TYPE=WORK:145 Queen St\nZagreb\n59268\nCroatia
 END:VCARD
 
+
+BEGIN:VCARD
+VERSION:3.0
+UID:220ed3bd-f73d-499d-a838-60d8daa54b59
+X-EVOLUTION-FILE-AS:Svensson\, Helena
+N:Svensson;Helena;;;
+FN:Helena Svensson
+ORG:BlueCore;;
+TITLE:Frontend Engineer
+ADR;TYPE=WORK:;;57 Victoria St;Stockholm;;80271;Sweden
+URL:https://www.fjord.se
+NOTE:Fictional contact for demo/testing purposes.
+REV:2025-10-12T06:16:28Z
+X-MOZILLA-HTML:FALSE
+EMAIL;TYPE=WORK:helena.svensson@fjord.se
+TEL;TYPE=CELL:+46 70 174 06 39
+TEL;TYPE=HOME,VOICE:+46 8 555 012 34
+TEL;TYPE=WORK,VOICE;X-EVOLUTION-E164=701740638,"+46":+46 70 174 06 38
+LABEL;TYPE=WORK:57 Victoria St\nStockholm\n80271\nSweden
+END:VCARD
+
+BEGIN:VCARD
+VERSION:3.0
+UID:6f1c2b7e-3d4a-4e5f-9a8b-7c6d5e4f3a21
+N:Rossi;Marco;;;
+FN:Marco Rossi
+NOTE:Fictional contact for demo/testing purposes: an e-mail address, no phone number.
+EMAIL;TYPE=WORK:marco.rossi@example.org
+END:VCARD
