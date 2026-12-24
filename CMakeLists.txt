@@ -52,5 +52,16 @@ install(FILES ${QM_FILES}
 install(FILES glacier-dialer.desktop
         DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/applications)
 
-install(DIRECTORY images
-        DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/glacier-dialer)
+install(FILES images/glacier-dialer.png
+        DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/glacier-dialer/images)
+
+# The icons of the call log: the theme image provider finds them in hicolor and paints them in the text color
+install(FILES images/phone-in.svg
+        DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/scalable/status
+        RENAME glacier-dialer-phone-in.svg)
+install(FILES images/phone-out.svg
+        DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/scalable/status
+        RENAME glacier-dialer-phone-out.svg)
+install(FILES images/phone-missed.svg
+        DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/scalable/status
+        RENAME glacier-dialer-phone-missed.svg)

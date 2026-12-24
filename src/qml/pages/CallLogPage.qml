@@ -66,23 +66,16 @@ Page {
                         onClicked: {
                             messagesInterface.startConversation(telephone.defaultProviderId, model.remoteUid)
                         }
-                    },
-                    ActionButton {
-                        iconSource: "image://theme/address-card"
-                        onClicked: {
-                            // edit or create new contact
-                            console.log("TODO")
-                        }
                     }
                 ]
 
 
             icon: model.isMissedCall
-            ? "file:///usr/share/glacier-dialer/images/phone-missed.png"
+            ? "image://theme/glacier-dialer-phone-missed"
                   : (
                         (model.direction === CommCallModel.Inbound)
-                        ? "file:///usr/share/glacier-dialer/images/phone-in.png"
-                        : "file:///usr/share/glacier-dialer/images/phone-out.png"
+                        ? "image://theme/glacier-dialer-phone-in"
+                        : "image://theme/glacier-dialer-phone-out"
                         )
 
             onClicked: {
