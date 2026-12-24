@@ -8,7 +8,7 @@ DBusInterface {
     iface: "org.nemomobile.qmlmessages"
 
     function startConversation(localUid, remoteUid) {
-        messagesInterface.call('startConversation', [localUid,  remoteUid])
+        messagesInterface.call('startConversation', [localUid, remoteUid, true])
     }
 }
 
