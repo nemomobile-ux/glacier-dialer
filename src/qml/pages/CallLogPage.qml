@@ -41,6 +41,7 @@ Page {
     }
 
     MessagesInterface { id: messagesInterface }
+    ContactsInterface { id: contactsInterface }
 
 
     ListView {
@@ -65,6 +66,16 @@ Page {
                         iconSource: "image://theme/comment"
                         onClicked: {
                             messagesInterface.startConversation(telephone.defaultProviderId, model.remoteUid)
+                        }
+                    },
+                    ActionButton {
+                        iconSource: "image://theme/address-card"
+                        onClicked: {
+                            if (contact) {
+                                contactsInterface.showContact(contact.id)
+                            } else {
+                                contactsInterface.createContact(model.remoteUid)
+                            }
                         }
                     }
                 ]
