@@ -26,6 +26,7 @@ import Nemo.Controls
 
 import org.nemomobile.contacts 1.0
 import org.nemomobile.commhistory 1.0
+import org.nemomobile.qmlcontacts 1.0
 
 import "../components"
 
@@ -50,14 +51,25 @@ Page {
         clip: true
         model: commCallModel
         delegate: ListViewItemWithActions {
+            id: callLogItem
             property Person contact
+            readonly property string callType: model.isMissedCall ? qsTr("Missed")
+                                               : model.direction === CommCallModel.Inbound ? qsTr("Received")
+                                               : qsTr("Dialed")
+            readonly property color callTypeColor: model.isMissedCall ? Theme.destructiveColor
+                                                   : model.direction === CommCallModel.Inbound
+                                                     ? Theme.colorToTheme("#2e9e44")
+                                                     : Theme.colorToTheme("#2f7de1")
 
             showNext: false
 
             contact: model.contactIds.length ? peopleModel.personById(model.contactIds[0]) : null
             label: contact ? contact.displayLabel : model.remoteUid
 
-            description: refreshTimestamp(model.startTime)
+            // The call type icon at text height and its name, in the color of the call type
+            description: "<img src=\"%1?%2\" width=\"%3\" height=\"%3\" align=\"middle\"> <font color=\"%2\">%4</font> • "
+                         .arg(icon).arg(callTypeColor).arg(Theme.fontSizeTiny).arg(callType)
+                         + refreshTimestamp(model.startTime)
                          + (model.isMissedCall ? "" : " • " +secondsToTimeString((model.endTime.getTime() - model.startTime.getTime()) / 1000))
 //            + secondsToTimeString((model.endTime.getTime() - model.startTime.getTime()) / 1000)
                 actions:[
@@ -87,6 +99,16 @@ Page {
                         ? "image://theme/glacier-dialer-phone-in"
                         : "image://theme/glacier-dialer-phone-out"
                         )
+
+            // The contact in a circle, as in glacier-contacts
+            iconDelegate: Component {
+                ContactAvatarImage {
+                    objectName: "callLogAvatar"
+                    width: parent.width
+                    height: parent.height
+                    contact: callLogItem.contact
+                }
+            }
 
             onClicked: {
                 telephone.dial(telephone.defaultProviderId, model.remoteUid)
