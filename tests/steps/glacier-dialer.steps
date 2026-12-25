@@ -41,6 +41,8 @@ shot 03-number-cleared
 click callLogButton
 waitfor pageStack.depth === 2 && !pageStack.busy
 waitfor __steps.item("historyList").count === 4 20000
+# The list starts right under the header, without an empty band
+expect __steps.item("historyList").y === 0
 wait 500
 shot 04-call-log
 # The theme paints the call icons in the text color: newest first, received, received, dialed, missed

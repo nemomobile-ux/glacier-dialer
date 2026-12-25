@@ -47,7 +47,6 @@ Page {
     ListView {
         id: historyList
         anchors.fill: parent
-        anchors.topMargin: 20
         clip: true
         model: commCallModel
         delegate: ListViewItemWithActions {
