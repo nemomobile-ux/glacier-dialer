@@ -166,7 +166,7 @@ expect pageStack.currentItem.telephone.activeVoiceCall.done === "answer hangup "
 js pageStack.pop()
 waitfor pageStack.depth === 1 && !pageStack.busy
 # A stand-in for oFono's mute of the modem
-js pageStack.push(Qt.resolvedUrl("pages/CallView.qml"), { telephone: { activeVoiceCall: { statusText: "active", lineId: "+420987654321", duration: 75000 } }, callVolume: Qt.createQmlObject('import QtQuick; Item { objectName: "callVolumeStandIn"; width: 1; height: 1; property bool ready: true; property bool muted: false }', __window.contentItem) })
+js pageStack.push(Qt.resolvedUrl("pages/CallView.qml"), { telephone: Qt.createQmlObject('import QtQuick; QtObject { property QtObject activeVoiceCall: QtObject { property string statusText: "active"; property string lineId: "+420987654321"; property int duration: 75000; property string tones: ""; function sendDtmf(t) { tones += t } } }', main), callVolume: Qt.createQmlObject('import QtQuick; Item { objectName: "callVolumeStandIn"; width: 1; height: 1; property bool ready: true; property bool muted: false }', __window.contentItem) })
 waitfor pageStack.depth === 2 && !pageStack.busy
 wait 1500
 # A number without a contact: the user icon on a circle
@@ -180,6 +180,18 @@ wait 300
 shot 09-call-muted
 click muteButton
 expect !__steps.item("callVolumeStandIn").muted && !__steps.item("muteButton").checked
+# The keypad sends DTMF tones for the menus of the other side, in place of the photo
+expect !__steps.item("callKeypad")
+click keypadButton
+expect __steps.item("callKeypad") && !__steps.item("callAvatar") && __steps.item("keypadButton").checked
+js (key => (key.pressed(), key.released()))(__steps.item("callKeypad").children[0])
+js (key => (key.pressed(), key.released()))(__steps.item("callKeypad").children[11])
+js (key => (key.pressed(), key.released()))(__steps.item("callKeypad").children[10])
+expect pageStack.currentItem.telephone.activeVoiceCall.tones === "1#0" && __steps.item("sentTones").text === "1#0"
+wait 300
+shot 09-call-keypad
+click keypadButton
+expect !__steps.item("callKeypad") && __steps.item("callAvatar")
 click muteButton
 # The call ends: the next call starts with the microphone on
 js pageStack.currentItem.telephone = {}

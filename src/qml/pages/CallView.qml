@@ -94,12 +94,51 @@ Page {
         ContactAvatarImage {
             id: avatar
             objectName: "callAvatar"
+            visible: !keypad.visible
             anchors.horizontalCenter: parent.horizontalCenter
             width: Theme.itemWidthMedium
             height: width
             contact: main.activeVoiceCallPerson
         }
 
+
+        // DTMF tones for the menus of the other side
+        Grid {
+            id: keypad
+            objectName: "callKeypad"
+            visible: keypadButton.checked && callControls.visible
+            anchors.horizontalCenter: parent.horizontalCenter
+            columns: 3
+            spacing: Theme.itemSpacingLarge
+
+            Repeater {
+                model: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#"]
+                delegate: DialerButton {
+                    id: key
+                    required property string modelData
+                    width: (call.width - Theme.itemSpacingLarge * 4) / 3
+                    height: Theme.itemHeightExtraLarge
+                    text: key.modelData
+                    onPressed: {
+                        if (call.telephone.activeVoiceCall) {
+                            call.telephone.activeVoiceCall.sendDtmf(key.modelData)
+                            sentTones.text += key.modelData
+                        }
+                    }
+                }
+            }
+        }
+
+        Text {
+            id: sentTones
+            objectName: "sentTones"
+            width: parent.width
+            visible: keypad.visible
+            horizontalAlignment: Text.AlignHCenter
+            elide: Text.ElideLeft
+            font.pointSize: Theme.fontSizeLarge
+            color: Theme.accentColor
+        }
 
         Text {
             id:tVoiceCallDuration
@@ -133,14 +172,12 @@ Page {
                 checked: call.callVolume.muted
                 onClicked: call.callVolume.muted = !call.callVolume.muted
             }
-            NemoIconButton {
-                source: "image://theme/keyboard"
-                anchors.verticalCenter: parent.verticalCenter
-                width: Theme.itemHeightMedium
-                height: width
-                onClicked: {
-                    console.log("TODO")
-                }
+            Button {
+                id: keypadButton
+                objectName: "keypadButton"
+                icon.source: "image://theme/keyboard"
+                text: qsTr("Keypad")
+                checkable: true
             }
         }
 
