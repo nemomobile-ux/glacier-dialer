@@ -1,0 +1,4 @@
+# The user closes the dialer; it must keep running for incoming calls
+wait 1000
+js __window.close()
+wait 600000

@@ -74,10 +74,9 @@ Q_DECL_EXPORT int main(int argc, char* argv[])
         return -1;
     }
 
-    if (app->arguments().contains("--prestart")) {
-        app->setQuitOnLastWindowClosed(false);
-        new DBusAdaptor(window);
-    }
+    // Also without --prestart: the dialer stays for incoming calls, and a later --prestart exits
+    app->setQuitOnLastWindowClosed(false);
+    new DBusAdaptor(window);
 
     // "gio open tel:..." starts the dialer with the link, or gives the link to the running dialer
     openArguments(window, app->arguments().mid(1));
