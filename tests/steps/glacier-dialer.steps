@@ -40,22 +40,53 @@ wait 300
 shot 03-number-cleared
 
 # USSD and MMI codes go to the network only with the call button. A stand-in records the codes; nothing is sent.
-js __steps.item("dialer").supplementaryServices = Qt.createQmlObject("import QtQuick; QtObject { property var codes: []; function initiate(code) { codes = codes.concat([code]) } }", __steps.item("dialer"))
+js __steps.item("dialer").supplementaryServices = Qt.createQmlObject("import QtQuick; QtObject { property var codes: []; signal ussdResponse(string response); signal notificationReceived(string message); signal requestReceived(string message); function initiate(code) { codes = codes.concat([code]) } function respond(reply) { codes = codes.concat(['reply ' + reply]) } function cancel() { codes = codes.concat(['cancel']) } }", __steps.item("dialer"))
 js __steps.item("dialedNumber").text = "*100#"
 wait 300
 expect __steps.item("dialer").supplementaryServices.codes.length === 0
 click dimmerMouse
 expect __steps.item("dialer").supplementaryServices.codes.join() === "*100#"
-# *#06# shows the IMEI on the phone and sends nothing
+# *#06# shows the IMEI on the phone and sends nothing. The dialogs cover the whole window, header included.
 js __steps.item("dialedNumber").text = "*#06#"
-waitfor __steps.item("ussdDialog") !== null
-expect __steps.item("ussdDialog").headingText.startsWith("IMEI: ")
+waitfor (d => d !== null && d.mapToItem(null, 0, 0).y === 0 && d.width === __window.width && d.height === __window.height)(__steps.item("ussdDialog"))
+expect __steps.item("ussdDialog").headingText === "IMEI" && __steps.item("ussdDialog").subLabelText === "unknown"
 expect __steps.item("dialer").supplementaryServices.codes.join() === "*100#"
 wait 500
 shot 03-imei
 js __steps.item("ussdDialog").accepted()
 waitfor __steps.item("ussdDialog") === null
 expect __steps.item("dialedNumber").text === ""
+# The answer of the network: every line in a readable size, above the button
+js __steps.item("dialedNumber").text = "*100#"
+js __steps.item("dialer").supplementaryServices.ussdResponse("Balance: 12.50 EUR, valid until 31.12.2026. Choose an offer:\n1 Top up\n2 Data packages\n3 Exit")
+waitfor (d => d !== null && d.mapToItem(null, 0, 0).y === 0 && d.height === __window.height)(__steps.item("ussdDialog"))
+expect (d => d.children.some(l => l.text === d.subLabelText && l.lineCount >= 4 && l.font.pixelSize >= Theme.fontSizeSmall && l.y + l.height < d.height - Theme.itemHeightLarge))(__steps.item("ussdDialog"))
+wait 500
+shot 03-ussd-answer
+js __steps.item("ussdDialog").accepted()
+waitfor __steps.item("ussdDialog") === null
+expect __steps.item("dialedNumber").text === ""
+js __steps.item("dialer").supplementaryServices.notificationReceived("Your data package is active")
+waitfor __steps.item("ussdDialog") !== null && __steps.item("ussdDialog").subLabelText === "Your data package is active"
+js __steps.item("ussdDialog").accepted()
+waitfor __steps.item("ussdDialog") === null
+# The network asks for a reply: Send answers, Cancel ends the session
+js __steps.item("dialer").supplementaryServices.requestReceived("1 Top up\n2 Data packages\n3 Exit")
+waitfor (d => d !== null && d.mapToItem(null, 0, 0).y === 0 && d.height === __window.height)(__steps.item("ussdReplyDialog"))
+expect !__steps.item("ussdReplyDialog").acceptEnabled
+js __steps.item("ussdReply").text = "2"
+wait 500
+shot 03-ussd-request
+js __steps.item("ussdReplyDialog").accepted()
+expect __steps.item("dialer").supplementaryServices.codes.join() === "*100#,reply 2"
+js __steps.item("ussdReplyDialog").close()
+waitfor __steps.item("ussdReplyDialog") === null
+js __steps.item("dialer").supplementaryServices.requestReceived("1 Top up")
+waitfor __steps.item("ussdReplyDialog") !== null && __steps.item("ussdReply").text === ""
+js __steps.item("ussdReplyDialog").canceled()
+expect __steps.item("dialer").supplementaryServices.codes.join() === "*100#,reply 2,cancel"
+js __steps.item("ussdReplyDialog").close()
+waitfor __steps.item("ussdReplyDialog") === null
 
 # Call log: four calls, three of them with a contact
 click callLogButton

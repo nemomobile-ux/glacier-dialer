@@ -38,9 +38,14 @@ Item {
     // Sends USSD and MMI codes; the UI test puts a stand-in here
     property QtObject supplementaryServices: ussd
 
-    function showImei() {
-        ussdDialog.headingText = qsTr("IMEI: %1").arg(modem.serial !== "" ? modem.serial : qsTr("unknown"))
+    function showMessage(heading, message) {
+        ussdDialog.headingText = heading
+        ussdDialog.subLabelText = message
         ussdDialog.open()
+    }
+
+    function showImei() {
+        showMessage(qsTr("IMEI"), modem.serial !== "" ? modem.serial : qsTr("unknown"))
     }
 
     OfonoManager {
@@ -55,17 +60,6 @@ Item {
     OfonoSupplementaryServices {
         id: ussd
         modemPath: ofonoManager.defaultModem
-        onUssdResponse: {
-            console.log("response " + response )
-            ussdDialog.headingText = response
-            ussdDialog.open();
-        }
-        onNotificationReceived: {
-            console.log("message" + message )
-        }
-        onRequestReceived: {
-            console.log("message" + message )
-        }
 
         onStateChanged: {
             console.log("supplemetary services state " + state)
@@ -73,12 +67,51 @@ Item {
 
     }
 
+    Connections {
+        target: dialer.supplementaryServices
+        function onUssdResponse(response) {
+            dialer.showMessage(qsTr("Network message"), response)
+        }
+        function onNotificationReceived(message) {
+            dialer.showMessage(qsTr("Network message"), message)
+        }
+        // The network waits for a reply, for example the number of a menu item
+        function onRequestReceived(message) {
+            ussdReplyDialog.subLabelText = message
+            ussdReply.text = ""
+            ussdReplyDialog.open()
+            ussdReply.forceActiveFocus()
+        }
+    }
+
+    // The dialogs cover the whole window with the header, as the dialogs of ApplicationWindow do
     Dialog {
         id: ussdDialog
+        parent: main.pageStack.parent
         acceptText: qsTr("Ok")
-        inline: true
+        inline: false
         onAccepted: {
             close()
+            dialedNumber.text = ""
+        }
+    }
+
+    CustomDialog {
+        id: ussdReplyDialog
+        parent: main.pageStack.parent
+        inline: false
+        headingText: qsTr("Network message")
+        cancelText: qsTr("Cancel")
+        acceptText: qsTr("Send")
+        acceptEnabled: ussdReply.text !== ""
+        content: TextField {
+            id: ussdReply
+            width: parent.width
+            inputMethodHints: Qt.ImhDialableCharactersOnly
+        }
+        onAccepted: dialer.supplementaryServices.respond(ussdReply.text)
+        onCanceled: {
+            dialer.supplementaryServices.cancel()
             dialedNumber.text = ""
         }
     }
