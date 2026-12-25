@@ -141,14 +141,26 @@ wait 500
 shot 07-dial-pad-for-number
 
 # The call screen with a stand-in call: incoming, then active
-js pageStack.push(Qt.resolvedUrl("pages/CallView.qml"), { telephone: { activeVoiceCall: { statusText: "incoming", lineId: "+353877179542", duration: 0 }, isSpeakerMuted: false, isMicrophoneMuted: false } })
+js pageStack.push(Qt.resolvedUrl("pages/CallView.qml"), { telephone: Qt.createQmlObject('import QtQuick; QtObject { property bool isSpeakerMuted: false; property bool isMicrophoneMuted: false; property QtObject activeVoiceCall: QtObject { property string statusText: "incoming"; property string lineId: "+353877179542"; property int duration: 0; property string done: ""; function answer() { done += "answer " } function hangup() { done += "hangup " } } }', main) })
 waitfor pageStack.depth === 2 && !pageStack.busy
 wait 1500
 # The caller and the call state fill the page above the buttons
 expect __steps.item("callInfo").height > 0
 # Liam Murphy's photo in a circle, as in the contacts
 waitfor __steps.item("callAvatar").hasPhoto
+# Answer and hang up as tall as the buttons of a ringing alarm, side by side over the whole width
+expect __steps.item("answerButton").height === Theme.itemHeightLarge && __steps.item("hangUpButton").height === Theme.itemHeightLarge
+expect __steps.item("answerButton").width + __steps.item("hangUpButton").width + 1 === __window.width
+expect __steps.item("answerButton").primary && __steps.item("hangUpButton").destructive
 shot 08-call-incoming
+click answerButton
+expect pageStack.currentItem.telephone.activeVoiceCall.done === "answer "
+# Answered: hang up over the whole width
+js pageStack.currentItem.telephone.activeVoiceCall.statusText = "active"
+wait 500
+expect !__steps.item("answerButton") && __steps.item("hangUpButton").width === __window.width
+click hangUpButton
+expect pageStack.currentItem.telephone.activeVoiceCall.done === "answer hangup "
 js pageStack.pop()
 waitfor pageStack.depth === 1 && !pageStack.busy
 js pageStack.push(Qt.resolvedUrl("pages/CallView.qml"), { telephone: { activeVoiceCall: { statusText: "active", lineId: "+420987654321", duration: 75000 }, isSpeakerMuted: true, isMicrophoneMuted: true } })

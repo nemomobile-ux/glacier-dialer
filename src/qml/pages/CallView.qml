@@ -139,38 +139,33 @@ Page {
     }
 
 
-    Item {
+    // As tall as the buttons of a ringing alarm: easy to hit at once
+    Row {
         id: buttonRow
-        width: parent.width
-        height: Theme.itemHeightHuge
-
-        anchors{
-            bottom: parent.bottom
-        }
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        height: Theme.itemHeightLarge
+        spacing: 1
 
         Button {
             id: answerButton
-            width: visible ? buttonRow.width/2-Theme.itemSpacingHuge*2 : 0
+            objectName: "answerButton"
+            width: (buttonRow.width - buttonRow.spacing) / 2
+            height: buttonRow.height
+            primary: true
             text: qsTr("Answer")
             onClicked: if (telephone.activeVoiceCall) telephone.activeVoiceCall.answer()
             visible: call.state == "incoming"
-
-            anchors{
-                right: parent.horizontalCenter
-                rightMargin: Theme.itemSpacingHuge
-            }
         }
 
         Button {
             id: hangUpButton
-            width: answerButton.visible ? buttonRow.width/2-Theme.itemSpacingHuge*2 : buttonRow.width-Theme.itemSpacingHuge*2
+            objectName: "hangUpButton"
+            width: answerButton.visible ? answerButton.width : buttonRow.width
+            height: buttonRow.height
+            destructive: true
             text: qsTr("Hang up")
-
-            anchors{
-                left: answerButton.visible ? parent.horizontalCenter : undefined
-                leftMargin: answerButton.visible ? Theme.itemSpacingHuge : undefined
-                horizontalCenter: answerButton.visible ? undefined : parent.horizontalCenter
-            }
 
             onClicked: {
                 if(telephone.activeVoiceCall) {
