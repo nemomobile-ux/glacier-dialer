@@ -52,7 +52,9 @@ Rectangle {
     }
     Text {
         id: letterText
-        color: Theme.fillColor
+        objectName: "dialerButtonLetters"
+        color: Theme.textColor
+        opacity: 0.6
         font.pixelSize: numberText.font.pixelSize * 0.4
         font.weight: Theme.fontWeightMedium
         anchors.left: numberText.right
