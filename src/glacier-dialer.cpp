@@ -43,6 +43,7 @@
 #include <QtQuick/QQuickView>
 
 #include <glacierapp.h>
+#include <qofono-qt6/qofonocallvolume.h>
 
 #include "dbusadaptor.h"
 #include "telurl.h"
@@ -63,6 +64,8 @@ Q_DECL_EXPORT int main(int argc, char* argv[])
 {
     QGuiApplication* app = GlacierApp::app(argc, argv);
     app->setOrganizationName("NemoMobile");
+    // The QML plugin of QOfono has no call volume
+    qmlRegisterType<QOfonoCallVolume>("org.glacier.dialer", 1, 0, "OfonoCallVolume");
 
     QQuickWindow* window = GlacierApp::showWindow();
 

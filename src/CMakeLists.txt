@@ -17,6 +17,7 @@ target_link_libraries(glacier-dialer
     Qt6::Qml
     Qt6::Quick
     Qt6::DBus
+    PkgConfig::QOFONO
     Glacier::App)
 
 

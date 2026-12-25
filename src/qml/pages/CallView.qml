@@ -25,6 +25,8 @@ import Nemo.Controls
 import org.nemomobile.contacts 1.0
 import org.nemomobile.qmlcontacts 1.0
 import org.nemomobile.commhistory 1.0
+import QOfono 0.2
+import org.glacier.dialer 1.0
 
 import "../components"
 
@@ -47,6 +49,20 @@ Page {
     ]
 
     property var telephone
+    // The UI steps put a stand-in here
+    property QtObject callVolume: OfonoCallVolume {
+        modemPath: ofonoManager.defaultModem
+    }
+
+    OfonoManager {
+        id: ofonoManager
+    }
+    // The next call starts with the microphone on
+    onStateChanged: {
+        if (call.state === "disconnected" && call.callVolume.muted) {
+            call.callVolume.muted = false
+        }
+    }
     property string lineId: (telephone && telephone.activeVoiceCall) ? telephone.activeVoiceCall.lineId : ""
     onLineIdChanged: {
         main.activeVoiceCallPerson = peopleModel.personByPhoneNumber(lineId, true);
@@ -101,39 +117,31 @@ Page {
             height:  Theme.itemHeightLarge
         }
 
+        // Nothing to mute while the phone rings
         Row {
-            anchors.left: parent.left;
-            anchors.right: parent.right;
-            anchors.margins:  Theme.itemSpacingLarge
-            spacing: Theme.itemSpacingMedium
-            leftPadding: (width - (3 * Theme.itemHeightMedium ) - 2* spacing) / 2
+            id: callControls
+            anchors.horizontalCenter: parent.horizontalCenter
+            spacing: Theme.itemSpacingLarge
+            visible: call.state !== "incoming"
 
-            NemoIconButton {
-                source: telephone.isSpeakerMuted ? "image://theme/volume-mute" : "image://theme/volume-up"
-                width: Theme.itemHeightMedium
-                height: width
-                onClicked: {
-                    telephone.isSpeakerMuted = !telephone.isSpeakerMuted;
-                }
-            }
-            NemoIconButton {
-                source: telephone.isMicrophoneMuted ? "image://theme/microphone-alt-slash" : "image://theme/microphone-alt"
-                width: Theme.itemHeightMedium
-                height: width
-                onClicked: {
-                    telephone.isMicrophoneMuted = !telephone.isMicrophoneMuted;
-                }
-
+            Button {
+                id: muteButton
+                objectName: "muteButton"
+                icon.source: "image://theme/microphone-alt-slash"
+                text: qsTr("Mute")
+                enabled: call.callVolume.ready
+                checked: call.callVolume.muted
+                onClicked: call.callVolume.muted = !call.callVolume.muted
             }
             NemoIconButton {
                 source: "image://theme/keyboard"
+                anchors.verticalCenter: parent.verticalCenter
                 width: Theme.itemHeightMedium
                 height: width
                 onClicked: {
                     console.log("TODO")
                 }
             }
-
         }
 
     }
