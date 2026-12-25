@@ -26,6 +26,7 @@ import Nemo.Controls
 
 import org.nemomobile.contacts 1.0
 import org.nemomobile.commhistory 1.0
+import org.nemomobile.qmlcontacts 1.0
 
 import "../components"
 
@@ -50,6 +51,7 @@ Page {
         clip: true
         model: commCallModel
         delegate: ListViewItemWithActions {
+            id: callLogItem
             property Person contact
 
             showNext: false
@@ -87,6 +89,42 @@ Page {
                         ? "image://theme/glacier-dialer-phone-in"
                         : "image://theme/glacier-dialer-phone-out"
                         )
+
+            // The contact in a circle, as in glacier-contacts, with the call type in a colored badge
+            iconDelegate: Component {
+                ContactAvatarImage {
+                    objectName: "callLogAvatar"
+                    width: parent.width
+                    height: parent.height
+                    contact: callLogItem.contact
+
+                    Rectangle {
+                        id: callTypeBadge
+                        objectName: "callTypeBadge"
+                        width: parent.width * 0.5
+                        height: width
+                        radius: width / 2
+                        anchors.right: parent.right
+                        anchors.bottom: parent.bottom
+                        border.width: 2
+                        border.color: Theme.backgroundColor
+                        color: model.isMissedCall
+                               ? Theme.destructiveColor
+                               : (model.direction === CommCallModel.Inbound
+                                  ? Theme.colorToTheme("#2e9e44")
+                                  : Theme.colorToTheme("#2f7de1"))
+
+                        Image {
+                            anchors.centerIn: parent
+                            width: parent.width * 0.7
+                            height: width
+                            sourceSize.width: width
+                            sourceSize.height: height
+                            source: callLogItem.icon + "?" + Theme.textColorOn(callTypeBadge.color)
+                        }
+                    }
+                }
+            }
 
             onClicked: {
                 telephone.dial(telephone.defaultProviderId, model.remoteUid)

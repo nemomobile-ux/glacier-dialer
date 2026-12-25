@@ -51,6 +51,11 @@ shot 04-call-log
 expect __steps.item("historyList").itemAtIndex(0).icon === "image://theme/glacier-dialer-phone-in"
 expect __steps.item("historyList").itemAtIndex(2).icon === "image://theme/glacier-dialer-phone-out"
 expect __steps.item("historyList").itemAtIndex(3).icon === "image://theme/glacier-dialer-phone-missed"
+# Round avatars: the user icon for the number without a contact, Liam Murphy's photo on the missed call, whose badge
+# is red. The first row's avatar comes first in the item tree; the others are searched in their row.
+expect __steps.item("callLogAvatar").contact === null && !__steps.item("callLogAvatar").hasPhoto
+waitfor (function find(item, name) { return item.objectName === name ? item : Array.from(item.children).map(child => find(child, name)).find(found => found) || null })(__steps.item("historyList").itemAtIndex(3), "callLogAvatar").hasPhoto
+expect Qt.colorEqual((function find(item, name) { return item.objectName === name ? item : Array.from(item.children).map(child => find(child, name)).find(found => found) || null })(__steps.item("historyList").itemAtIndex(3), "callTypeBadge").color, Theme.destructiveColor)
 # The actions of a row (a press and hold shows them): a message, and the contact in glacier-contacts or a new one
 js __steps.item("listArea").x = __steps.item("actionsArea").width
 wait 500
