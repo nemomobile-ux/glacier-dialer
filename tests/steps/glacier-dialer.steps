@@ -5,6 +5,8 @@ js __window.width = 720
 js __window.height = 1440
 waitfor pageStack.depth === 1 && !pageStack.busy 20000
 wait 1000
+# The letters next to the digits stand out from the background
+expect (l => Math.abs(Qt.tint(Theme.backgroundColor, Qt.rgba(l.color.r, l.color.g, l.color.b, l.opacity)).hslLightness - Qt.color(Theme.backgroundColor).hslLightness) > 0.4)(__steps.item("dialerButtonLetters"))
 shot 01-dial-pad
 
 # Dial pad: every key, backspace. The keys come from a Repeater: click finds only the first one, so the steps
