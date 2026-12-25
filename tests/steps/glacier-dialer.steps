@@ -39,6 +39,24 @@ click dialedNumberBackspaceMouse
 wait 300
 shot 03-number-cleared
 
+# USSD and MMI codes go to the network only with the call button. A stand-in records the codes; nothing is sent.
+js __steps.item("dialer").supplementaryServices = Qt.createQmlObject("import QtQuick; QtObject { property var codes: []; function initiate(code) { codes = codes.concat([code]) } }", __steps.item("dialer"))
+js __steps.item("dialedNumber").text = "*100#"
+wait 300
+expect __steps.item("dialer").supplementaryServices.codes.length === 0
+click dimmerMouse
+expect __steps.item("dialer").supplementaryServices.codes.join() === "*100#"
+# *#06# shows the IMEI on the phone and sends nothing
+js __steps.item("dialedNumber").text = "*#06#"
+waitfor __steps.item("ussdDialog") !== null
+expect __steps.item("ussdDialog").headingText.startsWith("IMEI: ")
+expect __steps.item("dialer").supplementaryServices.codes.join() === "*100#"
+wait 500
+shot 03-imei
+js __steps.item("ussdDialog").accepted()
+waitfor __steps.item("ussdDialog") === null
+expect __steps.item("dialedNumber").text === ""
+
 # Call log: four calls, three of them with a contact
 click callLogButton
 waitfor pageStack.depth === 2 && !pageStack.busy

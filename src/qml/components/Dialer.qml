@@ -35,9 +35,21 @@ Item {
     anchors.fill: parent
 
     property alias dialerNumber: dialedNumber.text
+    // Sends USSD and MMI codes; the UI test puts a stand-in here
+    property QtObject supplementaryServices: ussd
+
+    function showImei() {
+        ussdDialog.headingText = qsTr("IMEI: %1").arg(modem.serial !== "" ? modem.serial : qsTr("unknown"))
+        ussdDialog.open()
+    }
 
     OfonoManager {
         id: ofonoManager;
+    }
+
+    OfonoModem {
+        id: modem
+        modemPath: ofonoManager.defaultModem
     }
 
     OfonoSupplementaryServices {
@@ -84,10 +96,10 @@ Item {
             font.pixelSize: numForDialing.height*0.85
             color: Theme.accentColor
             horizontalAlignment: TextEdit.AlignRight
+            // As on other phones, the IMEI shows at once; other codes wait for the call button
             onTextChanged: {
-                if ((text.length > 2) && (text[text.length-1] === "#")) {
-                    console.log("ussd.initiate("+text+")")
-                    ussd.initiate(text)
+                if (text === "*#06#") {
+                    dialer.showImei()
                 }
             }
         }
@@ -197,8 +209,16 @@ Item {
             id: dimmerMouse
             anchors.fill: parent
             onClicked: {
-                var normalizedNumber = Person.normalizePhoneNumber(dialedNumber.text)
-                telephone.dial(telephone.defaultProviderId, normalizedNumber)
+                const text = dialedNumber.text
+                if (text === "*#06#") {
+                    dialer.showImei()
+                } else if ((text.length > 2) && text.endsWith("#")) {
+                    // A USSD or MMI code such as *100#: the answer comes in onUssdResponse
+                    dialer.supplementaryServices.initiate(text)
+                } else {
+                    const normalizedNumber = Person.normalizePhoneNumber(text)
+                    telephone.dial(telephone.defaultProviderId, normalizedNumber)
+                }
             }
         }
 
