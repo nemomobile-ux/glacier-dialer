@@ -134,12 +134,16 @@ waitfor pageStack.depth === 2 && !pageStack.busy
 wait 1500
 # The caller and the call state fill the page above the buttons
 expect __steps.item("callInfo").height > 0
+# Liam Murphy's photo in a circle, as in the contacts
+waitfor __steps.item("callAvatar").hasPhoto
 shot 08-call-incoming
 js pageStack.pop()
 waitfor pageStack.depth === 1 && !pageStack.busy
 js pageStack.push(Qt.resolvedUrl("pages/CallView.qml"), { telephone: { activeVoiceCall: { statusText: "active", lineId: "+420987654321", duration: 75000 }, isSpeakerMuted: true, isMicrophoneMuted: true } })
 waitfor pageStack.depth === 2 && !pageStack.busy
 wait 1500
+# A number without a contact: the user icon on a circle
+expect !__steps.item("callAvatar").hasPhoto && __steps.item("callAvatar").width === __steps.item("callAvatar").height
 shot 09-call-active
 js pageStack.pop()
 waitfor pageStack.depth === 1 && !pageStack.busy

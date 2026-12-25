@@ -23,6 +23,7 @@ import Nemo
 import Nemo.Controls
 
 import org.nemomobile.contacts 1.0
+import org.nemomobile.qmlcontacts 1.0
 import org.nemomobile.commhistory 1.0
 
 import "../components"
@@ -74,22 +75,13 @@ Page {
                   : (telephone.activeVoiceCall ? telephone.activeVoiceCall.lineId : '');
         }
 
-        Image {
+        ContactAvatarImage {
             id: avatar
+            objectName: "callAvatar"
             anchors.horizontalCenter: parent.horizontalCenter
-            asynchronous: true
-            fillMode: Image.PreserveAspectCrop
-            width: (avatar.implicitWidth < Theme.itemWidthMedium) ? avatar.implicitWidth : Theme.itemWidthMedium
+            width: Theme.itemWidthMedium
             height: width
-            horizontalAlignment: Image.AlignHCenter
-            verticalAlignment: Image.AlignVCenter
-
-            sourceSize.width: 1024
-            sourceSize.height: 1024
-
-            source: main.activeVoiceCallPerson
-                    ? main.activeVoiceCallPerson.avatarPath
-                    : 'image://theme/user';
+            contact: main.activeVoiceCallPerson
         }
 
 
