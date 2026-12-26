@@ -1,13 +1,12 @@
 <RCC>
     <qresource prefix="/">
         <file>glacier-dialer.qml</file>
-        <file>components/SearchBox.qml</file>
         <file>components/DialerButton.qml</file>
         <file>components/CallToggleButton.qml</file>
         <file>components/MessagesInterface.qml</file>
         <file>components/ContactsInterface.qml</file>
         <file>pages/CallView.qml</file>
-        <file>pages/ContactsPage.qml</file>
+        <file>pages/FavoritesPage.qml</file>
         <file>pages/CallLogPage.qml</file>
         <file>components/Dialer.qml</file>
         <file>components/ContactMatches.qml</file>
