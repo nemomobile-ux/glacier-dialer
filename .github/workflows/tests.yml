@@ -16,7 +16,7 @@ jobs:
         cmake(Qt6Test) qt6-declarative-imports qtquickcontrols-nemo google-opensans-fonts nemo-theme-glacier
         qt6qmlimport(QOfono) qt6qmlimport(org.nemomobile.voicecall) qt6qmlimport(org.nemomobile.contacts)
         qt6qmlimport(org.nemomobile.commhistory) qt6qmlimport(org.nemomobile.qmlcontacts) qt6qmlimport(Nemo.DBus) dbus-1
-        nemo-qml-plugin-contacts-qt6-tools libcommhistory-qt6-tools
+        nemo-qml-plugin-contacts-qt6-tools libcommhistory-qt6-tools pkgconfig(qofono-qt6)
       plain: |
         cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTS=ON
         cmake --build build

@@ -25,6 +25,8 @@ import Nemo.Controls
 import org.nemomobile.contacts 1.0
 import org.nemomobile.qmlcontacts 1.0
 import org.nemomobile.commhistory 1.0
+import QOfono 0.2
+import org.glacier.dialer 1.0
 
 import "../components"
 
@@ -47,6 +49,20 @@ Page {
     ]
 
     property var telephone
+    // The UI steps put a stand-in here
+    property QtObject callVolume: OfonoCallVolume {
+        modemPath: ofonoManager.defaultModem
+    }
+
+    OfonoManager {
+        id: ofonoManager
+    }
+    // The next call starts with the microphone on
+    onStateChanged: {
+        if (call.state === "disconnected" && call.callVolume.muted) {
+            call.callVolume.muted = false
+        }
+    }
     property string lineId: (telephone && telephone.activeVoiceCall) ? telephone.activeVoiceCall.lineId : ""
     onLineIdChanged: {
         main.activeVoiceCallPerson = peopleModel.personByPhoneNumber(lineId, true);
@@ -78,12 +94,51 @@ Page {
         ContactAvatarImage {
             id: avatar
             objectName: "callAvatar"
+            visible: !keypad.visible
             anchors.horizontalCenter: parent.horizontalCenter
             width: Theme.itemWidthMedium
             height: width
             contact: main.activeVoiceCallPerson
         }
 
+
+        // DTMF tones for the menus of the other side
+        Grid {
+            id: keypad
+            objectName: "callKeypad"
+            visible: keypadButton.checked && callControls.visible
+            anchors.horizontalCenter: parent.horizontalCenter
+            columns: 3
+            spacing: Theme.itemSpacingLarge
+
+            Repeater {
+                model: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#"]
+                delegate: DialerButton {
+                    id: key
+                    required property string modelData
+                    width: (call.width - Theme.itemSpacingLarge * 4) / 3
+                    height: Theme.itemHeightExtraLarge
+                    text: key.modelData
+                    onPressed: {
+                        if (call.telephone.activeVoiceCall) {
+                            call.telephone.activeVoiceCall.sendDtmf(key.modelData)
+                            sentTones.text += key.modelData
+                        }
+                    }
+                }
+            }
+        }
+
+        Text {
+            id: sentTones
+            objectName: "sentTones"
+            width: parent.width
+            visible: keypad.visible
+            horizontalAlignment: Text.AlignHCenter
+            elide: Text.ElideLeft
+            font.pointSize: Theme.fontSizeLarge
+            color: Theme.accentColor
+        }
 
         Text {
             id:tVoiceCallDuration
@@ -101,76 +156,61 @@ Page {
             height:  Theme.itemHeightLarge
         }
 
+        // Nothing to mute while the phone rings
         Row {
-            anchors.left: parent.left;
-            anchors.right: parent.right;
-            anchors.margins:  Theme.itemSpacingLarge
-            spacing: Theme.itemSpacingMedium
-            leftPadding: (width - (3 * Theme.itemHeightMedium ) - 2* spacing) / 2
+            id: callControls
+            anchors.horizontalCenter: parent.horizontalCenter
+            spacing: Theme.itemSpacingLarge
+            visible: call.state !== "incoming"
 
-            NemoIconButton {
-                source: telephone.isSpeakerMuted ? "image://theme/volume-mute" : "image://theme/volume-up"
-                width: Theme.itemHeightMedium
-                height: width
-                onClicked: {
-                    telephone.isSpeakerMuted = !telephone.isSpeakerMuted;
-                }
+            Button {
+                id: muteButton
+                objectName: "muteButton"
+                icon.source: "image://theme/microphone-alt-slash"
+                text: qsTr("Mute")
+                enabled: call.callVolume.ready
+                checked: call.callVolume.muted
+                onClicked: call.callVolume.muted = !call.callVolume.muted
             }
-            NemoIconButton {
-                source: telephone.isMicrophoneMuted ? "image://theme/microphone-alt-slash" : "image://theme/microphone-alt"
-                width: Theme.itemHeightMedium
-                height: width
-                onClicked: {
-                    telephone.isMicrophoneMuted = !telephone.isMicrophoneMuted;
-                }
-
+            Button {
+                id: keypadButton
+                objectName: "keypadButton"
+                icon.source: "image://theme/keyboard"
+                text: qsTr("Keypad")
+                checkable: true
             }
-            NemoIconButton {
-                source: "image://theme/keyboard"
-                width: Theme.itemHeightMedium
-                height: width
-                onClicked: {
-                    console.log("TODO")
-                }
-            }
-
         }
 
     }
 
 
-    Item {
+    // As tall as the buttons of a ringing alarm: easy to hit at once
+    Row {
         id: buttonRow
-        width: parent.width
-        height: Theme.itemHeightHuge
-
-        anchors{
-            bottom: parent.bottom
-        }
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        height: Theme.itemHeightLarge
+        spacing: 1
 
         Button {
             id: answerButton
-            width: visible ? buttonRow.width/2-Theme.itemSpacingHuge*2 : 0
+            objectName: "answerButton"
+            width: (buttonRow.width - buttonRow.spacing) / 2
+            height: buttonRow.height
+            primary: true
             text: qsTr("Answer")
             onClicked: if (telephone.activeVoiceCall) telephone.activeVoiceCall.answer()
             visible: call.state == "incoming"
-
-            anchors{
-                right: parent.horizontalCenter
-                rightMargin: Theme.itemSpacingHuge
-            }
         }
 
         Button {
             id: hangUpButton
-            width: answerButton.visible ? buttonRow.width/2-Theme.itemSpacingHuge*2 : buttonRow.width-Theme.itemSpacingHuge*2
+            objectName: "hangUpButton"
+            width: answerButton.visible ? answerButton.width : buttonRow.width
+            height: buttonRow.height
+            destructive: true
             text: qsTr("Hang up")
-
-            anchors{
-                left: answerButton.visible ? parent.horizontalCenter : undefined
-                leftMargin: answerButton.visible ? Theme.itemSpacingHuge : undefined
-                horizontalCenter: answerButton.visible ? undefined : parent.horizontalCenter
-            }
 
             onClicked: {
                 if(telephone.activeVoiceCall) {

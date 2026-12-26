@@ -141,22 +141,61 @@ wait 500
 shot 07-dial-pad-for-number
 
 # The call screen with a stand-in call: incoming, then active
-js pageStack.push(Qt.resolvedUrl("pages/CallView.qml"), { telephone: { activeVoiceCall: { statusText: "incoming", lineId: "+353877179542", duration: 0 }, isSpeakerMuted: false, isMicrophoneMuted: false } })
+js pageStack.push(Qt.resolvedUrl("pages/CallView.qml"), { telephone: Qt.createQmlObject('import QtQuick; QtObject { property bool isSpeakerMuted: false; property bool isMicrophoneMuted: false; property QtObject activeVoiceCall: QtObject { property string statusText: "incoming"; property string lineId: "+353877179542"; property int duration: 0; property string done: ""; function answer() { done += "answer " } function hangup() { done += "hangup " } } }', main) })
 waitfor pageStack.depth === 2 && !pageStack.busy
 wait 1500
 # The caller and the call state fill the page above the buttons
 expect __steps.item("callInfo").height > 0
 # Liam Murphy's photo in a circle, as in the contacts
 waitfor __steps.item("callAvatar").hasPhoto
+# Answer and hang up as tall as the buttons of a ringing alarm, side by side over the whole width
+expect __steps.item("answerButton").height === Theme.itemHeightLarge && __steps.item("hangUpButton").height === Theme.itemHeightLarge
+expect __steps.item("answerButton").width + __steps.item("hangUpButton").width + 1 === __window.width
+expect __steps.item("answerButton").primary && __steps.item("hangUpButton").destructive
+# Nothing to mute while the phone rings
+expect !__steps.item("muteButton")
 shot 08-call-incoming
+click answerButton
+expect pageStack.currentItem.telephone.activeVoiceCall.done === "answer "
+# Answered: hang up over the whole width
+js pageStack.currentItem.telephone.activeVoiceCall.statusText = "active"
+wait 500
+expect !__steps.item("answerButton") && __steps.item("hangUpButton").width === __window.width
+click hangUpButton
+expect pageStack.currentItem.telephone.activeVoiceCall.done === "answer hangup "
 js pageStack.pop()
 waitfor pageStack.depth === 1 && !pageStack.busy
-js pageStack.push(Qt.resolvedUrl("pages/CallView.qml"), { telephone: { activeVoiceCall: { statusText: "active", lineId: "+420987654321", duration: 75000 }, isSpeakerMuted: true, isMicrophoneMuted: true } })
+# A stand-in for oFono's mute of the modem
+js pageStack.push(Qt.resolvedUrl("pages/CallView.qml"), { telephone: Qt.createQmlObject('import QtQuick; QtObject { property QtObject activeVoiceCall: QtObject { property string statusText: "active"; property string lineId: "+420987654321"; property int duration: 75000; property string tones: ""; function sendDtmf(t) { tones += t } } }', main), callVolume: Qt.createQmlObject('import QtQuick; Item { objectName: "callVolumeStandIn"; width: 1; height: 1; property bool ready: true; property bool muted: false }', __window.contentItem) })
 waitfor pageStack.depth === 2 && !pageStack.busy
 wait 1500
 # A number without a contact: the user icon on a circle
 expect !__steps.item("callAvatar").hasPhoto && __steps.item("callAvatar").width === __steps.item("callAvatar").height
+expect __steps.item("muteButton").enabled && !__steps.item("muteButton").checked
 shot 09-call-active
+# Mute: the button shows the state of the modem
+click muteButton
+expect __steps.item("callVolumeStandIn").muted && __steps.item("muteButton").checked
+wait 300
+shot 09-call-muted
+click muteButton
+expect !__steps.item("callVolumeStandIn").muted && !__steps.item("muteButton").checked
+# The keypad sends DTMF tones for the menus of the other side, in place of the photo
+expect !__steps.item("callKeypad")
+click keypadButton
+expect __steps.item("callKeypad") && !__steps.item("callAvatar") && __steps.item("keypadButton").checked
+js (key => (key.pressed(), key.released()))(__steps.item("callKeypad").children[0])
+js (key => (key.pressed(), key.released()))(__steps.item("callKeypad").children[11])
+js (key => (key.pressed(), key.released()))(__steps.item("callKeypad").children[10])
+expect pageStack.currentItem.telephone.activeVoiceCall.tones === "1#0" && __steps.item("sentTones").text === "1#0"
+wait 300
+shot 09-call-keypad
+click keypadButton
+expect !__steps.item("callKeypad") && __steps.item("callAvatar")
+click muteButton
+# The call ends: the next call starts with the microphone on
+js pageStack.currentItem.telephone = {}
+expect !__steps.item("callVolumeStandIn").muted
 js pageStack.pop()
 waitfor pageStack.depth === 1 && !pageStack.busy
 
