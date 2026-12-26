@@ -26,6 +26,7 @@ import org.nemomobile.contacts 1.0
 import org.nemomobile.qmlcontacts 1.0
 import org.nemomobile.commhistory 1.0
 import QOfono 0.2
+import Nemo.DBus
 import org.glacier.dialer 1.0
 
 import "../components"
@@ -56,6 +57,13 @@ Page {
 
     OfonoManager {
         id: ofonoManager
+    }
+    // voicecall switches the loudspeaker through this service; without it the button stays off
+    property QtObject playbackManager: DBusInterface {
+        service: "org.maemo.Playback.Manager"
+        path: "/org/maemo/Playback/Manager"
+        iface: "org.maemo.Playback.Manager"
+        watchServiceStatus: true
     }
     // The next call starts with the microphone on
     onStateChanged: {
@@ -160,22 +168,31 @@ Page {
         Row {
             id: callControls
             anchors.horizontalCenter: parent.horizontalCenter
-            spacing: Theme.itemSpacingLarge
+            spacing: Theme.itemSpacingHuge
             visible: call.state !== "incoming"
 
-            Button {
+            CallToggleButton {
                 id: muteButton
                 objectName: "muteButton"
-                icon.source: "image://theme/microphone-alt-slash"
+                iconName: "microphone-alt-slash"
                 text: qsTr("Mute")
                 enabled: call.callVolume.ready
                 checked: call.callVolume.muted
                 onClicked: call.callVolume.muted = !call.callVolume.muted
             }
-            Button {
+            CallToggleButton {
+                id: speakerButton
+                objectName: "speakerButton"
+                iconName: "volume-up"
+                text: qsTr("Speaker")
+                enabled: call.playbackManager.status === DBusInterface.Available
+                checked: call.telephone.audioMode === "ihf"
+                onClicked: call.telephone.audioMode = speakerButton.checked ? "earpiece" : "ihf"
+            }
+            CallToggleButton {
                 id: keypadButton
                 objectName: "keypadButton"
-                icon.source: "image://theme/keyboard"
+                iconName: "keyboard"
                 text: qsTr("Keypad")
                 checkable: true
             }
