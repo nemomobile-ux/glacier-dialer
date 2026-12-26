@@ -4,6 +4,7 @@
         <file>components/SearchBox.qml</file>
         <file>components/VoicecallService.qml</file>
         <file>components/DialerButton.qml</file>
+        <file>components/CallToggleButton.qml</file>
         <file>components/MessagesInterface.qml</file>
         <file>components/ContactsInterface.qml</file>
         <file>pages/CallView.qml</file>
