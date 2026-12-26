@@ -73,6 +73,15 @@ ApplicationWindow
         main.page.dialerNumber = number
     }
 
+    // CallHistoryAdaptor::launch calls it for the missed call notification
+    function openCallHistory() {
+        if (telephone.activeVoiceCall) {
+            return
+        }
+        main.pageStack.pop(null)
+        main.push(Qt.resolvedUrl("pages/CallLogPage.qml"))
+    }
+
     function secondsToTimeString(seconds) {
         var h = Math.floor(seconds / 3600);
         var m = Math.floor((seconds - (h * 3600)) / 60);
@@ -90,15 +99,6 @@ ApplicationWindow
         id: commCallModel
         groupBy: CommCallModel.GroupByContact
         resolveContacts: true
-    }
-
-    VoicecallService{
-        id: voicecallService
-
-        onOpenCallHistory: {
-            main.push(Qt.resolvedUrl("pages/CallLogPage.qml"))
-            main.raise()
-        }
     }
 }
 

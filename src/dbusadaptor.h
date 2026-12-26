@@ -50,4 +50,19 @@ private:
     QQuickWindow* wm;
 };
 
+// The missed call notification of commhistoryd calls launch("callHistory") of com.nokia.telephony.callhistory
+class CallHistoryAdaptor : public QDBusAbstractAdaptor {
+    Q_OBJECT
+    Q_CLASSINFO("D-Bus Interface", "com.nokia.MApplicationIf")
+
+public:
+    explicit CallHistoryAdaptor(QQuickWindow* manager);
+
+public slots:
+    void launch(const QString& type);
+
+private:
+    QQuickWindow* wm;
+};
+
 #endif
