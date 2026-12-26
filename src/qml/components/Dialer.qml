@@ -35,25 +35,31 @@ Item {
     anchors.fill: parent
 
     property alias dialerNumber: dialedNumber.text
+    // Sends USSD and MMI codes; the UI test puts a stand-in here
+    property QtObject supplementaryServices: ussd
+
+    function showMessage(heading, message) {
+        ussdDialog.headingText = heading
+        ussdDialog.subLabelText = message
+        ussdDialog.open()
+    }
+
+    function showImei() {
+        showMessage(qsTr("IMEI"), modem.serial !== "" ? modem.serial : qsTr("unknown"))
+    }
 
     OfonoManager {
         id: ofonoManager;
     }
 
+    OfonoModem {
+        id: modem
+        modemPath: ofonoManager.defaultModem
+    }
+
     OfonoSupplementaryServices {
         id: ussd
         modemPath: ofonoManager.defaultModem
-        onUssdResponse: {
-            console.log("response " + response )
-            ussdDialog.headingText = response
-            ussdDialog.open();
-        }
-        onNotificationReceived: {
-            console.log("message" + message )
-        }
-        onRequestReceived: {
-            console.log("message" + message )
-        }
 
         onStateChanged: {
             console.log("supplemetary services state " + state)
@@ -61,12 +67,51 @@ Item {
 
     }
 
+    Connections {
+        target: dialer.supplementaryServices
+        function onUssdResponse(response) {
+            dialer.showMessage(qsTr("Network message"), response)
+        }
+        function onNotificationReceived(message) {
+            dialer.showMessage(qsTr("Network message"), message)
+        }
+        // The network waits for a reply, for example the number of a menu item
+        function onRequestReceived(message) {
+            ussdReplyDialog.subLabelText = message
+            ussdReply.text = ""
+            ussdReplyDialog.open()
+            ussdReply.forceActiveFocus()
+        }
+    }
+
+    // The dialogs cover the whole window with the header, as the dialogs of ApplicationWindow do
     Dialog {
         id: ussdDialog
+        parent: main.pageStack.parent
         acceptText: qsTr("Ok")
-        inline: true
+        inline: false
         onAccepted: {
             close()
+            dialedNumber.text = ""
+        }
+    }
+
+    CustomDialog {
+        id: ussdReplyDialog
+        parent: main.pageStack.parent
+        inline: false
+        headingText: qsTr("Network message")
+        cancelText: qsTr("Cancel")
+        acceptText: qsTr("Send")
+        acceptEnabled: ussdReply.text !== ""
+        content: TextField {
+            id: ussdReply
+            width: parent.width
+            inputMethodHints: Qt.ImhDialableCharactersOnly
+        }
+        onAccepted: dialer.supplementaryServices.respond(ussdReply.text)
+        onCanceled: {
+            dialer.supplementaryServices.cancel()
             dialedNumber.text = ""
         }
     }
@@ -84,10 +129,10 @@ Item {
             font.pixelSize: numForDialing.height*0.85
             color: Theme.accentColor
             horizontalAlignment: TextEdit.AlignRight
+            // As on other phones, the IMEI shows at once; other codes wait for the call button
             onTextChanged: {
-                if ((text.length > 2) && (text[text.length-1] === "#")) {
-                    console.log("ussd.initiate("+text+")")
-                    ussd.initiate(text)
+                if (text === "*#06#") {
+                    dialer.showImei()
                 }
             }
         }
@@ -197,8 +242,16 @@ Item {
             id: dimmerMouse
             anchors.fill: parent
             onClicked: {
-                var normalizedNumber = Person.normalizePhoneNumber(dialedNumber.text)
-                telephone.dial(telephone.defaultProviderId, normalizedNumber)
+                const text = dialedNumber.text
+                if (text === "*#06#") {
+                    dialer.showImei()
+                } else if ((text.length > 2) && text.endsWith("#")) {
+                    // A USSD or MMI code such as *100#: the answer comes in onUssdResponse
+                    dialer.supplementaryServices.initiate(text)
+                } else {
+                    const normalizedNumber = Person.normalizePhoneNumber(text)
+                    telephone.dial(telephone.defaultProviderId, normalizedNumber)
+                }
             }
         }
 
