@@ -3,3 +3,4 @@ singleton FakeOfono 0.2 FakeOfono.qml
 OfonoManager 0.2 OfonoManager.qml
 OfonoCallForwarding 0.2 OfonoCallForwarding.qml
 OfonoCallSettings 0.2 OfonoCallSettings.qml
+OfonoNetworkRegistration 0.2 OfonoNetworkRegistration.qml

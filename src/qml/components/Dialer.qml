@@ -35,6 +35,8 @@ Item {
     anchors.fill: parent
 
     property alias dialerNumber: dialedNumber.text
+    // USSD codes and the IMEI come from the SIM for calls
+    readonly property string modemPath: main.callModem !== "" ? main.callModem : ofonoManager.defaultModem
     // Sends USSD and MMI codes; the UI test puts a stand-in here
     property QtObject supplementaryServices: ussd
 
@@ -54,12 +56,12 @@ Item {
 
     OfonoModem {
         id: modem
-        modemPath: ofonoManager.defaultModem
+        modemPath: dialer.modemPath
     }
 
     OfonoSupplementaryServices {
         id: ussd
-        modemPath: ofonoManager.defaultModem
+        modemPath: dialer.modemPath
 
         onStateChanged: {
             console.log("supplemetary services state " + state)

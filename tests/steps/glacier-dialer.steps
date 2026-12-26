@@ -39,6 +39,15 @@ click dialedNumberBackspaceMouse
 wait 300
 shot 03-number-cleared
 
+# The SIM for calls and USSD codes, with stand-in modems: voicecall's first one, or the one chosen in the settings
+js main.modems = ["/ril_0", "/ril_1"]
+expect telephone.modemPath === "" && __steps.item("dialer").modemPath === ""
+js main.preferredModem = "/ril_1"
+expect telephone.modemPath === "/ril_1" && __steps.item("dialer").modemPath === "/ril_1"
+js main.preferredModem = "/ril_9"
+expect telephone.modemPath === "" && __steps.item("dialer").modemPath === ""
+js main.modems = []
+
 # USSD and MMI codes go to the network only with the call button. A stand-in records the codes; nothing is sent.
 js __steps.item("dialer").supplementaryServices = Qt.createQmlObject("import QtQuick; QtObject { property var codes: []; signal ussdResponse(string response); signal notificationReceived(string message); signal requestReceived(string message); function initiate(code) { codes = codes.concat([code]) } function respond(reply) { codes = codes.concat(['reply ' + reply]) } function cancel() { codes = codes.concat(['cancel']) } }", __steps.item("dialer"))
 js __steps.item("dialedNumber").text = "*100#"
@@ -190,7 +199,7 @@ wait 500
 shot 07-dial-pad-for-number
 
 # The call screen with a stand-in call: incoming, then active
-js pageStack.push(Qt.resolvedUrl("pages/CallView.qml"), { telephone: Qt.createQmlObject('import QtQuick; QtObject { property bool isSpeakerMuted: false; property bool isMicrophoneMuted: false; property QtObject activeVoiceCall: QtObject { property string statusText: "incoming"; property string lineId: "+353877179542"; property int duration: 0; property string done: ""; function answer() { done += "answer " } function hangup() { done += "hangup " } } }', main) })
+js pageStack.push(Qt.resolvedUrl("pages/CallView.qml"), { telephone: Qt.createQmlObject('import QtQuick; QtObject { property bool isSpeakerMuted: false; property bool isMicrophoneMuted: false; property QtObject activeVoiceCall: QtObject { property string providerId: "ofono-/ril_1"; property string statusText: "incoming"; property string lineId: "+353877179542"; property int duration: 0; property string done: ""; function answer() { done += "answer " } function hangup() { done += "hangup " } } }', main) })
 waitfor pageStack.depth === 2 && !pageStack.busy
 wait 1500
 # The caller and the call state fill the page above the buttons
@@ -203,6 +212,8 @@ expect __steps.item("answerButton").width + __steps.item("hangUpButton").width +
 expect __steps.item("answerButton").primary && __steps.item("hangUpButton").destructive
 # Nothing to mute while the phone rings
 expect !__steps.item("muteButton")
+# Mute goes to the modem of the call
+expect pageStack.currentItem.callVolume.modemPath === "/ril_1"
 shot 08-call-incoming
 click answerButton
 expect pageStack.currentItem.telephone.activeVoiceCall.done === "answer "

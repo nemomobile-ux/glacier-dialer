@@ -89,6 +89,7 @@ TestCase {
         forwarding.voiceNotReachable = "+420111222333"
         compare(row(page, "When unreachable").description, "+420111222333")
         verify(!visibleText(page, "SIM 1"), "no SIM title with one modem")
+        verify(!visibleText(page, "Preferred SIM for calls"), "no SIM choice with one modem")
     }
 
     function test_setAndClearForwarding() {
@@ -184,6 +185,30 @@ TestCase {
         const forwardings = findAll(page, function(item) { return item.voiceBusy !== undefined }, [])
         compare(forwardings.length, 2)
         compare(forwardings.map(function(f) { return f.modemPath }).sort(), ["/phonesim", "/phonesim2"])
+    }
+
+    function test_preferredSim() {
+        FakeOfono.modems = ["/phonesim", "/phonesim2"]
+        const page = openPage()
+        const preferred = find(page, function(item) { return item.key === "/home/glacier/dialer/preferredModem" })
+        verify(preferred, "preferred modem setting")
+        compare(preferred.value, "")
+        verify(visibleText(page, "Preferred SIM for calls"))
+        const rows = findAll(page, function(item) { return item.selected !== undefined && String(item.label).startsWith("SIM ") }, [])
+        compare(rows.length, 2)
+        compare(rows[1].description, "Network /phonesim2")
+        verify(rows[0].selected && !rows[1].selected, "the first SIM without a choice")
+
+        mouseClick(rows[1])
+        compare(preferred.value, "/phonesim2")
+        verify(!rows[0].selected && rows[1].selected)
+
+        // A SIM that is gone: the dialer uses the first one again
+        FakeOfono.modems = ["/phonesim", "/phonesim3"]
+        tryVerify(function() {
+            const now = findAll(page, function(item) { return item.selected !== undefined && String(item.label).startsWith("SIM ") }, [])
+            return now.length === 2 && now[0].selected && !now[1].selected
+        })
     }
 
     function test_noModem() {
