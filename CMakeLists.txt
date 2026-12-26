@@ -24,6 +24,11 @@ pkg_check_modules(QOFONO qofono-qt6 REQUIRED IMPORTED_TARGET)
 
 add_subdirectory(src)
 
+option(BUILD_SETTINGS_PLUGIN "Build the Phone page of glacier-settings" ON)
+if(BUILD_SETTINGS_PLUGIN)
+    add_subdirectory(settingsplugin)
+endif()
+
 option(BUILD_TESTS "Build the tests" OFF)
 if(BUILD_TESTS)
     enable_testing()
