@@ -16,6 +16,7 @@ private slots:
     void cleanup();
     void show();
     void showDialPad();
+    void callHistory();
 
 private:
     QDBusPendingCall call(const QString& method, const QVariantList& arguments);
@@ -33,17 +34,22 @@ void UtDBusAdaptor::init()
                       "Window {\n"
                       "    property string dialed\n"
                       "    function showDialPad(number) { dialed = number }\n"
+                      "    property int callHistoryOpened\n"
+                      "    function openCallHistory() { callHistoryOpened++ }\n"
                       "}\n",
         QUrl());
     m_window = qobject_cast<QQuickWindow*>(component.create());
     QVERIFY2(m_window, qPrintable(component.errorString()));
     new DBusAdaptor(m_window);
+    new CallHistoryAdaptor(m_window);
 }
 
 void UtDBusAdaptor::cleanup()
 {
     QDBusConnection::sessionBus().unregisterObject("/");
     QDBusConnection::sessionBus().unregisterService("org.glacier.voicecall.ui");
+    QDBusConnection::sessionBus().unregisterObject("/org/maemo/m");
+    QDBusConnection::sessionBus().unregisterService("com.nokia.telephony.callhistory");
     delete m_window;
     delete m_engine;
 }
@@ -73,6 +79,21 @@ void UtDBusAdaptor::showDialPad()
     QTRY_VERIFY(pending.isFinished());
     QCOMPARE(pending.reply().type(), QDBusMessage::ReplyMessage);
     QCOMPARE(m_window->property("dialed").toString(), QString("+420777123456"));
+    QVERIFY(m_window->isVisible());
+}
+
+// The default action of commhistoryd's missed call notification, with its arguments
+void UtDBusAdaptor::callHistory()
+{
+    QVERIFY(!m_window->isVisible());
+    QDBusConnection caller = QDBusConnection::connectToBus(QDBusConnection::SessionBus, "caller");
+    QDBusMessage message = QDBusMessage::createMethodCall("com.nokia.telephony.callhistory", "/org/maemo/m",
+        "com.nokia.MApplicationIf", "launch");
+    message << QString("callHistory");
+    QDBusPendingCall pending = caller.asyncCall(message);
+    QTRY_VERIFY(pending.isFinished());
+    QCOMPARE(pending.reply().type(), QDBusMessage::ReplyMessage);
+    QCOMPARE(m_window->property("callHistoryOpened").toInt(), 1);
     QVERIFY(m_window->isVisible());
 }
 

@@ -1,4 +1,8 @@
 # The user closes the dialer; it must keep running for incoming calls
 wait 1000
 js __window.close()
+# The missed call notification opens the call log in the hidden window: the test calls launch over D-Bus
+waitfor __window.visible && pageStack.depth === 2 && !pageStack.busy 600000
+wait 500
+shot call-history
 wait 600000

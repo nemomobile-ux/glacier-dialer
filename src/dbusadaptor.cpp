@@ -69,3 +69,23 @@ void DBusAdaptor::showDialPad(const QString& number)
     wm->showFullScreen();
     wm->raise();
 }
+
+// On its own object: the path differs from the one of DBusAdaptor
+CallHistoryAdaptor::CallHistoryAdaptor(QQuickWindow* m)
+    : QDBusAbstractAdaptor(new QObject(m))
+    , wm(m)
+{
+    QDBusConnection::sessionBus().registerService("com.nokia.telephony.callhistory");
+    if (!QDBusConnection::sessionBus().registerObject("/org/maemo/m", parent())) {
+        qWarning() << Q_FUNC_INFO << "Cannot register DBus object!";
+    }
+}
+
+void CallHistoryAdaptor::launch(const QString& type)
+{
+    if (type == "callHistory") {
+        QMetaObject::invokeMethod(wm, "openCallHistory");
+    }
+    wm->showFullScreen();
+    wm->raise();
+}

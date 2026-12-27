@@ -2,6 +2,7 @@
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
 #include <QDBusMessage>
+#include <QFile>
 #include <QProcess>
 #include <QTemporaryDir>
 #include <QTest>
@@ -17,6 +18,7 @@ private slots:
     void startedWithoutPrestart();
     void stillRunsAfterClose();
     void secondPrestartExits();
+    void callHistoryOverDBus();
     void showOverDBus();
 
 private:
@@ -33,6 +35,7 @@ void PrestartTest::initTestCase()
     environment.insert("XDG_CONFIG_HOME", m_home.path() + "/.config");
     environment.insert("XDG_CACHE_HOME", m_home.path() + "/.cache");
     environment.insert("GLACIER_TEST_STEPS", STEPS);
+    environment.insert("GLACIER_TEST_DIR", m_home.path());
     m_dialer.setProcessEnvironment(environment);
     m_dialer.setProcessChannelMode(QProcess::ForwardedChannels);
     m_dialer.start(DIALER, QStringList());
@@ -69,6 +72,18 @@ void PrestartTest::secondPrestartExits()
     QCOMPARE(prestart.exitStatus(), QProcess::NormalExit);
     QCOMPARE(prestart.exitCode(), 0);
     QCOMPARE(QDBusConnection::sessionBus().interface()->servicePid(voicecallUi).value(), uint(m_dialer.processId()));
+}
+
+// The action of commhistoryd's missed call notification, with its signature
+void PrestartTest::callHistoryOverDBus()
+{
+    QDBusMessage message = QDBusMessage::createMethodCall("com.nokia.telephony.callhistory", "/org/maemo/m",
+        "com.nokia.MApplicationIf", "launch");
+    message << QStringLiteral("callHistory");
+    QDBusMessage reply = QDBusConnection::sessionBus().call(message, QDBus::Block, 120000);
+    QCOMPARE(reply.type(), QDBusMessage::ReplyMessage);
+    // close-window.steps takes it when the window shows the call log
+    QTRY_VERIFY_WITH_TIMEOUT(QFile::exists(m_home.filePath("call-history.png")), 60000);
 }
 
 // What the launcher calls (X-Maemo-Service of the desktop file)
