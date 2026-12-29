@@ -88,6 +88,28 @@ expect __steps.item("dialer").supplementaryServices.codes.join() === "*100#,repl
 js __steps.item("ussdReplyDialog").close()
 waitfor __steps.item("ussdReplyDialog") === null
 
+# Contacts under the number: by the letters of the keys in a word of the name, or by the digits of a number
+js __steps.item("dialedNumber").text = "5426"
+waitfor __steps.item("contactMatches").count === 1 && __steps.item("contactMatches").itemAtIndex(0).label === "Liam Murphy" 20000
+expect __steps.item("contactMatches").itemAtIndex(0).description === "+353 877179542"
+wait 300
+shot 03-contact-matches-letters
+js __steps.item("dialedNumber").text = "70174"
+waitfor __steps.item("contactMatches").count === 2
+expect __steps.item("contactMatches").matches.every(row => row.person.displayLabel === "Helena Svensson")
+wait 300
+shot 03-contact-matches-digits
+# Only the second number of Helena matches
+js __steps.item("dialedNumber").text = "555012"
+waitfor __steps.item("contactMatches").count === 1 && __steps.item("contactMatches").itemAtIndex(0).description === "+46 8 555 012 34"
+# A letter with an accent counts as the letter: Kovac
+js __steps.item("dialedNumber").text = "56822"
+waitfor __steps.item("contactMatches").count === 1 && __steps.item("contactMatches").itemAtIndex(0).label === "Nora Kova\u010d"
+js __steps.item("dialedNumber").text = "0000"
+# No match: the list hides, and __steps.item finds only visible items
+waitfor __steps.item("contactMatches") === null
+js __steps.item("dialedNumber").text = ""
+
 # Call log: four calls, three of them with a contact
 click callLogButton
 waitfor pageStack.depth === 2 && !pageStack.busy

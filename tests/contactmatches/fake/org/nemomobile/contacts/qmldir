@@ -1,0 +1,3 @@
+module org.nemomobile.contacts
+singleton FakePeople 1.0 FakePeople.qml
+PeopleModel 1.0 PeopleModel.qml
