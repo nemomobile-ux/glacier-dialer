@@ -81,6 +81,7 @@ Q_DECL_EXPORT int main(int argc, char* argv[])
     app->setQuitOnLastWindowClosed(false);
     new DBusAdaptor(window);
     new CallHistoryAdaptor(window);
+    new VoicecallUiAdaptor(window);
 
     // "gio open tel:..." starts the dialer with the link, or gives the link to the running dialer
     openArguments(window, app->arguments().mid(1));

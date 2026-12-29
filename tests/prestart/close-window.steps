@@ -5,4 +5,8 @@ js __window.close()
 waitfor __window.visible && pageStack.depth === 2 && !pageStack.busy 600000
 wait 500
 shot call-history
+# "Call back" of the notification: the test calls dial over D-Bus; no modem, so the number goes to the dial pad
+waitfor __window.page.dialerNumber === "+420777123456" && pageStack.depth === 1 && !pageStack.busy 600000
+wait 500
+shot call-back
 wait 600000

@@ -89,3 +89,18 @@ void CallHistoryAdaptor::launch(const QString& type)
     wm->showFullScreen();
     wm->raise();
 }
+
+// On the window object: DBusAdaptor registers it at the same path "/"
+VoicecallUiAdaptor::VoicecallUiAdaptor(QQuickWindow* m)
+    : QDBusAbstractAdaptor(m)
+    , wm(m)
+{
+    QDBusConnection::sessionBus().registerService("com.jolla.voicecall.ui");
+}
+
+void VoicecallUiAdaptor::dial(const QString& number)
+{
+    QMetaObject::invokeMethod(wm, "callNumber", Q_ARG(QVariant, number));
+    wm->showFullScreen();
+    wm->raise();
+}

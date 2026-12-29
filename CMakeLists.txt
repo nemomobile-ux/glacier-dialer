@@ -51,7 +51,7 @@ install(FILES voicecall-ui-prestart.service
 install(FILES glacier-dialer.service
         DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/systemd/user/)
 
-install(FILES com.nokia.telephony.callhistory.service org.glacier.voicecall.ui.service
+install(FILES com.jolla.voicecall.ui.service com.nokia.telephony.callhistory.service org.glacier.voicecall.ui.service
         DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/dbus-1/services)
 
 install(FILES ${QM_FILES}

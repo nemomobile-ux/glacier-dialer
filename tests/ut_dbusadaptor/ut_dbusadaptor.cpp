@@ -17,6 +17,7 @@ private slots:
     void show();
     void showDialPad();
     void callHistory();
+    void callBack();
 
 private:
     QDBusPendingCall call(const QString& method, const QVariantList& arguments);
@@ -36,12 +37,15 @@ void UtDBusAdaptor::init()
                       "    function showDialPad(number) { dialed = number }\n"
                       "    property int callHistoryOpened\n"
                       "    function openCallHistory() { callHistoryOpened++ }\n"
+                      "    property string called\n"
+                      "    function callNumber(number) { called = number }\n"
                       "}\n",
         QUrl());
     m_window = qobject_cast<QQuickWindow*>(component.create());
     QVERIFY2(m_window, qPrintable(component.errorString()));
     new DBusAdaptor(m_window);
     new CallHistoryAdaptor(m_window);
+    new VoicecallUiAdaptor(m_window);
 }
 
 void UtDBusAdaptor::cleanup()
@@ -50,6 +54,7 @@ void UtDBusAdaptor::cleanup()
     QDBusConnection::sessionBus().unregisterService("org.glacier.voicecall.ui");
     QDBusConnection::sessionBus().unregisterObject("/org/maemo/m");
     QDBusConnection::sessionBus().unregisterService("com.nokia.telephony.callhistory");
+    QDBusConnection::sessionBus().unregisterService("com.jolla.voicecall.ui");
     delete m_window;
     delete m_engine;
 }
@@ -94,6 +99,21 @@ void UtDBusAdaptor::callHistory()
     QTRY_VERIFY(pending.isFinished());
     QCOMPARE(pending.reply().type(), QDBusMessage::ReplyMessage);
     QCOMPARE(m_window->property("callHistoryOpened").toInt(), 1);
+    QVERIFY(m_window->isVisible());
+}
+
+// "Call back" of commhistoryd's missed call notification, with its arguments
+void UtDBusAdaptor::callBack()
+{
+    QVERIFY(!m_window->isVisible());
+    QDBusConnection caller = QDBusConnection::connectToBus(QDBusConnection::SessionBus, "caller");
+    QDBusMessage message
+        = QDBusMessage::createMethodCall("com.jolla.voicecall.ui", "/", "com.jolla.voicecall.ui", "dial");
+    message << QString("+420777123456");
+    QDBusPendingCall pending = caller.asyncCall(message);
+    QTRY_VERIFY(pending.isFinished());
+    QCOMPARE(pending.reply().type(), QDBusMessage::ReplyMessage);
+    QCOMPARE(m_window->property("called").toString(), QString("+420777123456"));
     QVERIFY(m_window->isVisible());
 }
 

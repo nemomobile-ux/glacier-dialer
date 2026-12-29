@@ -73,6 +73,19 @@ ApplicationWindow
         main.page.dialerNumber = number
     }
 
+    // VoicecallUiAdaptor::dial calls it for the call actions of commhistoryd's notifications. Without a modem nothing
+    // can call: the number goes to the dial pad, as with a tel: link.
+    function callNumber(number) {
+        if (telephone.activeVoiceCall) {
+            return
+        }
+        if (telephone.defaultProviderId === "") {
+            showDialPad(number)
+        } else {
+            telephone.dial(telephone.defaultProviderId, Person.normalizePhoneNumber(number))
+        }
+    }
+
     // CallHistoryAdaptor::launch calls it for the missed call notification
     function openCallHistory() {
         if (telephone.activeVoiceCall) {

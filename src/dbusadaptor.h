@@ -65,4 +65,20 @@ private:
     QQuickWindow* wm;
 };
 
+// The Sailfish voicecall UI interface: "Call back" of the missed call notification and "Call" of the SMS one in
+// commhistoryd call dial(number)
+class VoicecallUiAdaptor : public QDBusAbstractAdaptor {
+    Q_OBJECT
+    Q_CLASSINFO("D-Bus Interface", "com.jolla.voicecall.ui")
+
+public:
+    explicit VoicecallUiAdaptor(QQuickWindow* manager);
+
+public slots:
+    void dial(const QString& number);
+
+private:
+    QQuickWindow* wm;
+};
+
 #endif
