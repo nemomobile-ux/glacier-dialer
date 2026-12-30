@@ -17,7 +17,7 @@ jobs:
         qt6qmlimport(QOfono) qt6qmlimport(org.nemomobile.voicecall) qt6qmlimport(org.nemomobile.contacts)
         qt6qmlimport(org.nemomobile.commhistory) qt6qmlimport(org.nemomobile.qmlcontacts) qt6qmlimport(Nemo.DBus) dbus-1
         nemo-qml-plugin-contacts-qt6-tools libcommhistory-qt6-tools pkgconfig(qofono-qt6)
-        glacier-settings-devel qt6-declarative-tools
+        glacier-settings-devel qt6-declarative-tools qt6qmlimport(Nemo.Configuration)
       plain: |
         cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTS=ON
         cmake --build build

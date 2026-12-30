@@ -24,10 +24,12 @@ import QtQuick.Window
 
 import Nemo
 import Nemo.Controls
+import Nemo.Configuration
 
 import org.nemomobile.voicecall 1.0
 import org.nemomobile.contacts 1.0
 import org.nemomobile.commhistory 1.0
+import QOfono 0.2
 
 import "pages"
 import "components"
@@ -44,8 +46,23 @@ ApplicationWindow
     property bool speedDialEditor: false
     property alias page: pageItem
 
+    OfonoManager {
+        id: ofonoManager
+    }
+    ConfigurationValue {
+        id: preferredModemValue
+        key: "/home/glacier/dialer/preferredModem"
+        defaultValue: ""
+    }
+    // The modems and the SIM chosen in the Phone settings; the UI steps put stand-ins here
+    property var modems: ofonoManager.modems
+    property string preferredModem: preferredModemValue.value
+    // Without a choice voicecall calls with its first modem
+    readonly property string callModem: modems.indexOf(preferredModem) >= 0 ? preferredModem : ""
+
     VoiceCallManager {
         id: telephone
+        modemPath: main.callModem
         onActiveVoiceCallChanged: {
             if(activeVoiceCall) {
                 main.push(Qt.resolvedUrl("pages/CallView.qml"),{"telephone": telephone, "immediate": true})

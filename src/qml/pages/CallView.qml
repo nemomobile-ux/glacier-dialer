@@ -50,9 +50,13 @@ Page {
     ]
 
     property var telephone
+    // The modem of the call, from voicecall's provider "ofono-/path": an incoming call can come to any SIM
+    readonly property string modemPath: telephone && telephone.activeVoiceCall && telephone.activeVoiceCall.providerId
+                                        ? telephone.activeVoiceCall.providerId.replace(/^ofono-/, "")
+                                        : ofonoManager.defaultModem
     // The UI steps put a stand-in here
     property QtObject callVolume: OfonoCallVolume {
-        modemPath: ofonoManager.defaultModem
+        modemPath: call.modemPath
     }
 
     OfonoManager {
