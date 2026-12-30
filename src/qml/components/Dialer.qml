@@ -163,6 +163,22 @@ Item {
         }
     }
 
+    // A tap on a contact calls its number, as on Android
+    ContactMatches {
+        id: contactMatches
+        width: parent.width
+        anchors {
+            top: numForDialing.bottom
+            bottom: dialerButtons.top
+            bottomMargin: Theme.itemSpacingSmall
+        }
+        number: dialedNumber.text
+        onNumberSelected: function(number) {
+            dialedNumber.text = number
+            telephone.dial(telephone.defaultProviderId, Person.normalizePhoneNumber(number))
+        }
+    }
+
     Grid {
         id: dialerButtons
         width: parent.width

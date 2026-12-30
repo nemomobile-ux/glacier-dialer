@@ -10,6 +10,7 @@
         <file>pages/ContactsPage.qml</file>
         <file>pages/CallLogPage.qml</file>
         <file>components/Dialer.qml</file>
+        <file>components/ContactMatches.qml</file>
         <file>pages/DialerPage.qml</file>
     </qresource>
 </RCC>
