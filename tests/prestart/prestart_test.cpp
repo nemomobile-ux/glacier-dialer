@@ -20,6 +20,7 @@ private slots:
     void secondPrestartExits();
     void callHistoryOverDBus();
     void showOverDBus();
+    void callBackOverDBus();
 
 private:
     QTemporaryDir m_home;
@@ -93,6 +94,18 @@ void PrestartTest::showOverDBus()
     message << QStringList();
     QDBusMessage reply = QDBusConnection::sessionBus().call(message, QDBus::Block, 120000);
     QCOMPARE(reply.type(), QDBusMessage::ReplyMessage);
+}
+
+// "Call back" of commhistoryd's missed call notification; without a modem the number goes to the dial pad
+void PrestartTest::callBackOverDBus()
+{
+    QDBusMessage message
+        = QDBusMessage::createMethodCall("com.jolla.voicecall.ui", "/", "com.jolla.voicecall.ui", "dial");
+    message << QStringLiteral("+420777123456");
+    QDBusMessage reply = QDBusConnection::sessionBus().call(message, QDBus::Block, 120000);
+    QCOMPARE(reply.type(), QDBusMessage::ReplyMessage);
+    // close-window.steps takes it when the dial pad shows the number
+    QTRY_VERIFY_WITH_TIMEOUT(QFile::exists(m_home.filePath("call-back.png")), 60000);
 }
 
 QTEST_GUILESS_MAIN(PrestartTest)

@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=com.jolla.voicecall.ui
+Exec=/usr/bin/false
+SystemdService=voicecall-ui-prestart.service
