@@ -81,6 +81,21 @@
         <source>Hang up</source>
         <translation>Zavěsit</translation>
     </message>
+    <message>
+        <location filename="../src/qml/pages/CallView.qml" line="182"/>
+        <source>Mute</source>
+        <translation>Ztlumit</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/CallView.qml" line="191"/>
+        <source>Speaker</source>
+        <translation>Reproduktor</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/CallView.qml" line="200"/>
+        <source>Keypad</source>
+        <translation>Klávesnice</translation>
+    </message>
 </context>
 <context>
     <name>ContactDetails</name>
