@@ -59,6 +59,37 @@ Page {
         modemPath: call.modemPath
     }
 
+    // The UI steps put a stand-in here
+    property QtObject voiceCallManager: OfonoVoiceCallManager {
+        modemPath: call.modemPath
+    }
+    // oFono refuses new tones while it still sends others: keep the keys pressed meanwhile and send them after
+    property string queuedTones: ""
+    property bool sendingTones: false
+
+    function sendTones(tones) {
+        call.queuedTones += tones
+        if (!call.sendingTones) {
+            call.sendQueuedTones()
+        }
+    }
+
+    function sendQueuedTones() {
+        call.sendingTones = call.queuedTones !== ""
+        if (call.sendingTones) {
+            const tones = call.queuedTones
+            call.queuedTones = ""
+            call.voiceCallManager.sendTones(tones)
+        }
+    }
+
+    Connections {
+        target: call.voiceCallManager
+        function onSendTonesComplete(status) {
+            call.sendQueuedTones()
+        }
+    }
+
     OfonoManager {
         id: ofonoManager
     }
@@ -73,6 +104,10 @@ Page {
     onStateChanged: {
         if (call.state === "disconnected" && call.callVolume.muted) {
             call.callVolume.muted = false
+        }
+        if (call.state === "disconnected") {
+            call.queuedTones = ""
+            call.sendingTones = false
         }
     }
     property string lineId: (telephone && telephone.activeVoiceCall) ? telephone.activeVoiceCall.lineId : ""
@@ -133,7 +168,7 @@ Page {
                     text: key.modelData
                     onPressed: {
                         if (call.telephone.activeVoiceCall) {
-                            call.telephone.activeVoiceCall.sendDtmf(key.modelData)
+                            call.sendTones(key.modelData)
                             sentTones.text += key.modelData
                         }
                     }

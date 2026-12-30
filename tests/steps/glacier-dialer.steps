@@ -280,10 +280,17 @@ expect pageStack.currentItem.telephone.audioMode === "earpiece" && !__steps.item
 expect !__steps.item("callKeypad")
 click keypadButton
 expect __steps.item("callKeypad") && !__steps.item("callAvatar") && __steps.item("keypadButton").checked
+# A stand-in for oFono's SendTones: it answers only when the step says so
+js pageStack.currentItem.voiceCallManager = Qt.createQmlObject('import QtQuick; QtObject { property string sent: ""; signal sendTonesComplete(bool status); function sendTones(t) { sent += t + "|" } }', pageStack.currentItem)
 js (key => (key.pressed(), key.released()))(__steps.item("callKeypad").children[0])
 js (key => (key.pressed(), key.released()))(__steps.item("callKeypad").children[11])
 js (key => (key.pressed(), key.released()))(__steps.item("callKeypad").children[10])
-expect pageStack.currentItem.telephone.activeVoiceCall.tones === "1#0" && __steps.item("sentTones").text === "1#0"
+# Keys pressed while a tone is sent wait for it and go out after it, none is lost
+expect pageStack.currentItem.voiceCallManager.sent === "1|" && __steps.item("sentTones").text === "1#0"
+js pageStack.currentItem.voiceCallManager.sendTonesComplete(true)
+expect pageStack.currentItem.voiceCallManager.sent === "1|#0|"
+js pageStack.currentItem.voiceCallManager.sendTonesComplete(true)
+expect pageStack.currentItem.voiceCallManager.sent === "1|#0|"
 wait 300
 shot 09-call-keypad
 click keypadButton
