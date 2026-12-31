@@ -1,0 +1,4 @@
+module QOfono
+OfonoManager 0.2 OfonoManager.qml
+OfonoModem 0.2 OfonoModem.qml
+OfonoSupplementaryServices 0.2 OfonoSupplementaryServices.qml
