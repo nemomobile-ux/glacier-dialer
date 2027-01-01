@@ -139,20 +139,24 @@ Item {
             }
         }
 
+        // The icon about as high as the digits; the tap area is the whole square next to the number
         NemoIcon {
-            width: dialedNumber.height
+            width: dialedNumber.height * 0.6
             height: width
-            source: "image://theme/angle-right"
+            source: "image://theme/backspace"
+            fillMode: Image.PreserveAspectFit
             color: dialedNumberBackspaceMouse.pressed ? Theme.accentColor : Theme.textColor
 
             anchors{
                 left: dialedNumber.right
+                leftMargin: dialedNumber.height * 0.2
                 verticalCenter: dialedNumber.verticalCenter
             }
 
             MouseArea{
                 id: dialedNumberBackspaceMouse
                 anchors.fill: parent
+                anchors.margins: -dialedNumber.height * 0.2
                 onClicked: {
                     dialedNumber.text = dialedNumber.text.substring(0, dialedNumber.text.length - 1)
                 }
