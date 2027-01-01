@@ -1,4 +1,4 @@
-# glacier-dialer: the dial pad, the call log, the contacts and the call screen, portrait and landscape.
+# glacier-dialer: the dial pad, the call log, the favorites and the call screen, portrait and landscape.
 # The app starts in a new home folder (prepare-home.sh) with seven contacts and four calls. Nothing is called: the call
 # button is never tapped, and the call screen gets a stand-in call object instead of a real call.
 js __window.width = 720
@@ -150,65 +150,60 @@ js __steps.item("listArea").x = 0
 js pageStack.pop()
 waitfor pageStack.depth === 1 && !pageStack.busy
 
-# Contacts and search
-click contactsButton
+# Favorites: none yet, so the page says where to add them
+click favoritesButton
 waitfor pageStack.depth === 2 && !pageStack.busy
-waitfor __steps.item("contactsList").count > 0 20000
 wait 1500
-shot 05-contacts
-click searchTextInput
-type nora
-wait 1000
-shot 06-contacts-search
-type xyz
-wait 1000
-shot 07-contacts-search-no-match
-# The search field stays, so the search can be changed
-click searchTextInput
-key Backspace
-key Backspace
-key Backspace
-key Backspace
-key Backspace
-key Backspace
-key Backspace
-wait 1000
-shot 07-contacts-search-cleared
+expect __steps.item("favoritesGrid").count === 0 && __steps.item("noFavorites").visible
+shot 05-favorites-empty
 js pageStack.pop()
 waitfor pageStack.depth === 1 && !pageStack.busy
 
-# A tap on a contact puts the number on the dial pad: the first row, Aisha Rahman
-click contactsButton
+# Marked in the address book as glacier-contacts does it: on the constituent. Marco Rossi has no number.
+js (function () { for (let i = 0; i < peopleModel.count; i++) { const a = peopleModel.personByRow(i); if (["Liam Murphy", "Helena Svensson", "Marco Rossi"].includes(a.displayLabel)) { a.fetchConstituents() } } })()
+waitfor (function () { let n = 0; for (let i = 0; i < peopleModel.count; i++) { const a = peopleModel.personByRow(i); if (["Liam Murphy", "Helena Svensson", "Marco Rossi"].includes(a.displayLabel)) { n += a.constituents.length > 0 ? 1 : 0 } } return n === 3 })() 20000
+js (function () { for (let i = 0; i < peopleModel.count; i++) { const a = peopleModel.personByRow(i); if (["Liam Murphy", "Helena Svensson", "Marco Rossi"].includes(a.displayLabel)) { const p = peopleModel.personById(a.constituents[0]); p.favorite = true; peopleModel.savePerson(p) } } })()
+click favoritesButton
 waitfor pageStack.depth === 2 && !pageStack.busy
+waitfor __steps.item("favoritesGrid").count === 2 20000
+expect !__steps.item("noFavorites")
 wait 1500
-click contactItem
+shot 05-favorites
+# One number: a tap puts it on the dial pad
+js (g => Array.from({ length: g.count }, (_, i) => g.itemAtIndex(i)).find(d => d.person.displayLabel === "Liam Murphy").clicked(null))(__steps.item("favoritesGrid"))
 waitfor pageStack.depth === 1 && !pageStack.busy
-expect __steps.item("dialedNumber").text === "+2547129913596"
+expect __steps.item("dialedNumber").text === "+353 877179542"
 wait 500
-shot 07-contact-selected
+shot 06-favorite-selected
 
-# A contact with several numbers: one row per number, with its type, and the chosen number goes on the dial pad.
-# Helena Svensson has a mobile, a home and a work number. Marco Rossi has no number and is not in the list.
-click contactsButton
+# Several numbers: choose one, with its type. Helena Svensson has a mobile, a home and a work number.
+click favoritesButton
 waitfor pageStack.depth === 2 && !pageStack.busy
-wait 1500
-click searchTextInput
-type Helena
-waitfor __steps.item("contactsList").count === 1 && __steps.item("contactsList").itemAtIndex(0).numbers.count === 3
-expect __steps.item("contactsList").itemAtIndex(0).numbers.itemAt(1).description === "Home: +46 8 555 012 34"
+waitfor __steps.item("favoritesGrid").count === 2 20000
+js (g => Array.from({ length: g.count }, (_, i) => g.itemAtIndex(i)).find(d => d.person.displayLabel === "Helena Svensson").clicked(null))(__steps.item("favoritesGrid"))
+waitfor (d => d !== null && d.mapToItem(null, 0, 0).y === 0 && d.height === __window.height)(__steps.item("numberDialog"))
+expect __steps.item("numberDialog").headingText === "Helena Svensson" && __steps.item("numberDialog").model.length === 3
+expect __steps.item("numberDialog").selectedIndex === 0
 wait 500
-shot 07-contact-numbers
-js __steps.item("contactsList").itemAtIndex(0).numbers.itemAt(1).clicked()
+shot 07-favorite-numbers
+js __steps.item("numberDialog").selectedIndex = 1
+js __steps.item("numberDialog").accepted()
 waitfor pageStack.depth === 1 && !pageStack.busy
 expect __steps.item("dialedNumber").text === "+46 8 555 012 34"
-click contactsButton
+wait 500
+shot 07-favorite-number-selected
+# Cancel leaves the number as it is
+click favoritesButton
 waitfor pageStack.depth === 2 && !pageStack.busy
-click searchTextInput
-type Rossi
-wait 1000
-expect __steps.item("contactsList").count === 0
+waitfor __steps.item("favoritesGrid").count === 2 20000
+js (g => Array.from({ length: g.count }, (_, i) => g.itemAtIndex(i)).find(d => d.person.displayLabel === "Helena Svensson").clicked(null))(__steps.item("favoritesGrid"))
+waitfor (d => d !== null && d.mapToItem(null, 0, 0).y === 0)(__steps.item("numberDialog"))
+js __steps.item("numberDialog").canceled()
+js __steps.item("numberDialog").close()
+expect pageStack.depth === 2
 js pageStack.pop()
 waitfor pageStack.depth === 1 && !pageStack.busy
+expect __steps.item("dialedNumber").text === "+46 8 555 012 34"
 
 # The call button of glacier-contacts without a modem: showDialPad over D-Bus goes back to the dial pad and puts the
 # number on it
@@ -302,7 +297,7 @@ expect !__steps.item("callVolumeStandIn").muted
 js pageStack.pop()
 waitfor pageStack.depth === 1 && !pageStack.busy
 
-# Landscape: the dial pad, the call log and the contacts
+# Landscape: the dial pad, the call log and the favorites
 js __window.width = 1440
 js __window.height = 720
 wait 1500
@@ -313,9 +308,9 @@ wait 1500
 shot 11-landscape-call-log
 js pageStack.pop()
 waitfor pageStack.depth === 1 && !pageStack.busy
-click contactsButton
+click favoritesButton
 waitfor pageStack.depth === 2 && !pageStack.busy
 wait 1500
-shot 12-landscape-contacts
+shot 12-landscape-favorites
 js pageStack.pop()
 waitfor pageStack.depth === 1 && !pageStack.busy

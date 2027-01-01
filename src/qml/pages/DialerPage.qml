@@ -48,10 +48,10 @@ Page {
                 }
             },
             ToolButton {
-                id: contactsButton
-                iconSource: "image://theme/search"
+                id: favoritesButton
+                iconSource: "image://theme/bookmark"
                 onClicked: {
-                    main.push(Qt.resolvedUrl("ContactsPage.qml"), { dialer: dialer });
+                    main.push(Qt.resolvedUrl("FavoritesPage.qml"), { dialer: dialer });
                 }
             }
         ]
