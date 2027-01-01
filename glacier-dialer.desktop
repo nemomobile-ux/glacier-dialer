@@ -21,3 +21,6 @@ Name[uk]=Автодозвон
 Name[fi]=Puhelin
 Name[pl]=Telefon
 Name[de]=Telefon
+
+[X-Sailjail]
+Sandboxing=Disabled
